@@ -731,6 +731,10 @@ export class CoreQuestionBaseComponent<T extends AddonModQuizQuestion = AddonMod
                         option.feedback = feedback.innerHTML;
                     }
                 }
+            } else if (parent?.classList.contains('interactiveshow-answer')) {
+                // Correct option the student didn't select (qbehaviour_interactiveshow).
+                option.correctClass = 'correct';
+                option.correctColor = CoreIonicColorNames.SUCCESS;
             }
 
             question.options.push(option);

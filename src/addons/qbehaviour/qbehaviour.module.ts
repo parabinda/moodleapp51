@@ -23,6 +23,7 @@ import { AddonQbehaviourImmediateFeedbackModule } from './immediatefeedback/imme
 import { AddonQbehaviourInformationItemModule } from './informationitem/informationitem.module';
 import { AddonQbehaviourInteractiveCountbackModule } from './interactivecountback/interactivecountback.module';
 import { AddonQbehaviourInteractiveModule } from './interactive/interactive.module';
+import { AddonQbehaviourInteractiveShowModule } from './interactiveshow/interactiveshow.module';
 import { AddonQbehaviourManualGradedModule } from './manualgraded/manualgraded.module';
 
 @NgModule({
@@ -36,6 +37,7 @@ import { AddonQbehaviourManualGradedModule } from './manualgraded/manualgraded.m
         AddonQbehaviourInformationItemModule,
         AddonQbehaviourInteractiveCountbackModule,
         AddonQbehaviourInteractiveModule,
+        AddonQbehaviourInteractiveShowModule,
         AddonQbehaviourManualGradedModule,
     ],
 })
