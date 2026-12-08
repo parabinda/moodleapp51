@@ -30,6 +30,14 @@
                 </ion-list>
             </ion-card>
 
+            @if (gem) {
+                <ion-card [color]="gem.earned ? 'success' : undefined">
+                    <ion-card-content>
+                        <h2>@if (gem.earned) {&#x1F48E; }{{ gem.message }}</h2>
+                    </ion-card-content>
+                </ion-card>
+            }
+
             @if (scorecard.length) {
                 <!-- Scorecard tabs: each one lists only its questions, with their answers and solutions. -->
                 <ion-card>

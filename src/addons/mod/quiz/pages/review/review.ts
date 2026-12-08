@@ -36,6 +36,7 @@ import { CoreAnalytics, CoreAnalyticsEventType } from '@services/analytics';
 import { ADDON_MOD_QUIZ_COMPONENT_LEGACY } from '../../constants';
 import { CoreModals } from '@services/overlays/modals';
 import { CoreAlerts } from '@services/overlays/alerts';
+import { CoreSites } from '@services/sites';
 import { Translate } from '@singletons';
 import { AddonModQuizQuestionCardComponent } from '../../components/question-card/question-card';
 import { AddonModQuizAttemptInfoComponent } from '../../components/attempt-info/attempt-info';
@@ -87,6 +88,8 @@ export default class AddonModQuizReviewPage implements OnInit {
     scorecard: ScorecardGroup[] = []; // Correct / incorrect / skipped questions of the whole attempt.
     filter = ''; // State class of the scorecard tab being viewed, empty to view the questions normally.
     totalQuestions = 0; // Number of questions counted in the scorecard.
+
+    gem?: AttemptGem; // Gem earned by this attempt.
 
     protected attemptId!: number; // The attempt being reviewed.
     protected currentPage!: number; // The current page being reviewed.
@@ -173,6 +176,8 @@ export default class AddonModQuizReviewPage implements OnInit {
 
             // Load the navigation data.
             await this.loadNavigation();
+
+            await this.loadGem();
 
             // Load questions.
             await this.loadPage(this.currentPage);
@@ -293,6 +298,21 @@ export default class AddonModQuizReviewPage implements OnInit {
         this.numPages = lastQuestion ? lastQuestion.page + 1 : 0;
 
         this.loadScorecard();
+    }
+
+    /**
+     * Get the gem earned by the attempt. Needs the site's local_quizscorecard plugin, ignored if it isn't there.
+     */
+    protected async loadGem(): Promise<void> {
+        try {
+            const gem = await CoreSites.getRequiredCurrentSite().read<AttemptGem>(
+                'local_quizscorecard_get_gem',
+                { attemptid: this.attemptId },
+            );
+            this.gem = gem.available ? gem : undefined;
+        } catch {
+            this.gem = undefined;
+        }
     }
 
     /**
@@ -463,6 +483,12 @@ type ScorecardGroup = {
     label: string; // Language string key.
     color: string; // Ionic color.
     questions: AddonModQuizNavigationQuestion[];
+};
+
+type AttemptGem = {
+    available: boolean; // Whether there is a message to show.
+    earned: string; // Gem name, empty if none.
+    message: string;
 };
 
 type LogViewOptions = {

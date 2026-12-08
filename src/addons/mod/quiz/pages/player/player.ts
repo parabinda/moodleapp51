@@ -71,6 +71,7 @@ import { CoreLoadings } from '@services/overlays/loadings';
 import { CoreAlerts } from '@services/overlays/alerts';
 import { AddonModQuizQuestionCardComponent } from '../../components/question-card/question-card';
 import { CoreSharedModule } from '@/core/shared.module';
+import { convertTextToHTMLElement } from '@/core/utils/create-html-element';
 
 /**
  * Page that allows attempting a quiz.
@@ -259,6 +260,7 @@ export default class AddonModQuizPlayerPage implements OnInit, OnDestroy, CanLea
 
             try {
                 await this.loadPage(this.attempt.currentpage ?? 0);
+                this.playAnswerSound(button.name);
             } finally {
                 this.loaded = true;
                 if (scrollTop != -1) {
@@ -273,6 +275,35 @@ export default class AddonModQuizPlayerPage implements OnInit, OnDestroy, CanLea
         } catch (error) {
             modal?.dismiss();
             CoreAlerts.showError(error, { default: 'Error performing action.' });
+        }
+    }
+
+    /**
+     * Voice feedback after "Check" in multiple-try quizzes. Must run right after loading the page, before the
+     * question components move the "Try again" button out of the HTML.
+     *
+     * @param buttonName Name of the clicked button, e.g. "q123:4_-submit".
+     */
+    protected playAnswerSound(buttonName: string): void {
+        const slot = Number(/:(\d+)_-submit$/.exec(buttonName)?.[1]);
+        const question = this.questions.find(question => question.slot === slot);
+        if (!question || !['interactive', 'interactiveshow'].includes(this.quiz?.preferredbehaviour ?? '')) {
+            return;
+        }
+
+        const element = convertTextToHTMLElement(question.html);
+        const classes = element.querySelector('.que')?.classList;
+        let sound = '';
+        if (classes?.contains('correct')) {
+            sound = 'correct';
+        } else if (classes?.contains('incorrect') || classes?.contains('partiallycorrect') ||
+                element.querySelector('[name$="-tryagain"]')) {
+            sound = 'wrong';
+        }
+
+        if (sound) {
+            // Never let a playback problem interrupt the quiz.
+            new Audio(`assets/audio/${sound}.wav`).play().catch(() => undefined);
         }
     }
 
