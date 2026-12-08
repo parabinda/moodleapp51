@@ -30,6 +30,46 @@
                 </ion-list>
             </ion-card>
 
+            @if (scorecard.length) {
+                <!-- Scorecard tabs: each one lists only its questions, with their answers and solutions. -->
+                <ion-card>
+                    <ion-card-header>
+                        <ion-card-title>{{ 'addon.mod_quiz.scorecard' | translate }}</ion-card-title>
+                    </ion-card-header>
+                    <ion-card-content>
+                        <ion-row>
+                            <ion-col class="ion-no-padding">
+                                <ion-button expand="block" class="ion-margin-end" [fill]="filter ? 'outline' : 'solid'"
+                                    [attr.aria-pressed]="!filter" (click)="selectFilter('')">
+                                    <div>
+                                        <h2>{{ totalQuestions }}</h2>
+                                        <small>{{ 'addon.mod_quiz.scorecardall' | translate }}</small>
+                                    </div>
+                                </ion-button>
+                            </ion-col>
+                            @for (group of scorecard; track group.stateClass) {
+                                <ion-col class="ion-no-padding">
+                                    <ion-button expand="block" class="ion-margin-end" [color]="group.color"
+                                        [fill]="filter === group.stateClass ? 'solid' : 'outline'"
+                                        [attr.aria-pressed]="filter === group.stateClass" (click)="selectFilter(group.stateClass)">
+                                        <div>
+                                            <h2>{{ group.questions.length }}</h2>
+                                            <small>{{ group.label | translate }}</small>
+                                        </div>
+                                    </ion-button>
+                                </ion-col>
+                            }
+                        </ion-row>
+                    </ion-card-content>
+                </ion-card>
+
+                @if (filter && !questions.length) {
+                    <ion-card>
+                        <ion-card-content>{{ 'addon.mod_quiz.scorecardempty' | translate }}</ion-card-content>
+                    </ion-card>
+                }
+            }
+
             @if (questions.length) {
                 <!-- Questions. -->
                 <ng-container *ngFor="let question of questions">
@@ -46,7 +86,7 @@
                 }
             }
         }
-        @if (loaded && numPages > 1) {
+        @if (loaded && numPages > 1 && !filter) {
             <div collapsible-footer appearOnBottom slot="fixed">
                 <ion-row class="ion-justify-content-between ion-align-items-center ion-no-padding ion-wrap">
                     @if (!showAll) {

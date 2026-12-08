@@ -84,6 +84,10 @@ export default class AddonModQuizReviewPage implements OnInit {
     canLoadMore = false;
     allQuestions: CoreQuestionQuestionForView[] = []; // When using infinite loading, this will contain all the questions.
 
+    scorecard: ScorecardGroup[] = []; // Correct / incorrect / skipped questions of the whole attempt.
+    filter = ''; // State class of the scorecard tab being viewed, empty to view the questions normally.
+    totalQuestions = 0; // Number of questions counted in the scorecard.
+
     protected attemptId!: number; // The attempt being reviewed.
     protected currentPage!: number; // The current page being reviewed.
     protected options?: AddonModQuizCombinedReviewOptions; // Review options.
@@ -200,8 +204,15 @@ export default class AddonModQuizReviewPage implements OnInit {
         this.currentPage = page;
 
         if (page === -1) {
-            this.allQuestions = data.questions;
-            this.questions = data.questions.slice(0, AddonModQuizReviewPage.QUESTIONS_PER_LOAD_WHEN_SHOW_ALL);
+            // With a scorecard tab selected, only that group's questions are listed.
+            const group = this.scorecard.find(group => group.stateClass === this.filter);
+            this.allQuestions = group
+                ? data.questions.filter(question => group.questions.some(item => item.slot === question.slot))
+                : data.questions;
+            if (group) {
+                this.allQuestions.forEach((question) => this.prepareQuestion(question));
+            }
+            this.questions = this.allQuestions.slice(0, AddonModQuizReviewPage.QUESTIONS_PER_LOAD_WHEN_SHOW_ALL);
             this.canLoadMore = this.allQuestions.length > this.questions.length;
         } else {
             this.questions = data.questions;
@@ -209,13 +220,45 @@ export default class AddonModQuizReviewPage implements OnInit {
             this.previousPage = page - 1;
         }
 
-        this.questions.forEach((question) => {
-            // Get the readable mark for each question.
-            question.readableMark = AddonModQuizHelper.getQuestionMarkFromHtml(question.html);
+        if (!this.filter) {
+            this.questions.forEach((question) => this.prepareQuestion(question));
+        }
+    }
 
-            // Extract the question info box.
-            CoreQuestionHelper.extractQuestionInfoBox(question, '.info');
-        });
+    /**
+     * Prepare a question to be displayed.
+     *
+     * @param question Question.
+     */
+    protected prepareQuestion(question: CoreQuestionQuestionForView): void {
+        // Get the readable mark for each question.
+        question.readableMark = AddonModQuizHelper.getQuestionMarkFromHtml(question.html);
+
+        // Extract the question info box.
+        CoreQuestionHelper.extractQuestionInfoBox(question, '.info');
+    }
+
+    /**
+     * Show only the questions of a scorecard tab, all in one list.
+     *
+     * @param filter State class of the group, empty to go back to the normal view.
+     */
+    async selectFilter(filter: string): Promise<void> {
+        if (filter === this.filter) {
+            return;
+        }
+
+        this.filter = filter;
+        this.showAll = !!filter;
+        this.loaded = false;
+
+        try {
+            await this.loadPage(filter ? -1 : 0);
+        } catch (error) {
+            CoreAlerts.showError(error, { default: Translate.instant('addon.mod_quiz.errorgetquestions') });
+        } finally {
+            this.loaded = true;
+        }
     }
 
     /**
@@ -248,6 +291,37 @@ export default class AddonModQuizReviewPage implements OnInit {
 
         const lastQuestion = data.questions[data.questions.length - 1];
         this.numPages = lastQuestion ? lastQuestion.page + 1 : 0;
+
+        this.loadScorecard();
+    }
+
+    /**
+     * Group the questions for the scorecard. It stays empty if the quiz doesn't show whether answers are right
+     * (answered questions then have other state classes) or if some question still needs grading.
+     */
+    protected loadScorecard(): void {
+        const questions = this.navigation.filter(question => question.type !== 'description');
+        const groups: ScorecardGroup[] = [
+            { stateClass: 'correct', label: 'core.question.correct', color: 'success', questions: [] },
+            { stateClass: 'incorrect', label: 'core.question.incorrect', color: 'danger', questions: [] },
+            { stateClass: 'partiallycorrect', label: 'core.question.partiallycorrect', color: 'warning', questions: [] },
+            { stateClass: 'notanswered', label: 'addon.mod_quiz.scorecardskipped', color: 'medium', questions: [] },
+        ];
+        let allKnown = questions.length > 0;
+
+        questions.forEach((question) => {
+            const group = groups.find(group => group.stateClass === question.stateclass);
+            if (group) {
+                group.questions.push(question);
+            } else {
+                allKnown = false;
+            }
+        });
+
+        this.totalQuestions = questions.length;
+        this.scorecard = allKnown
+            ? groups.filter(group => group.stateClass !== 'partiallycorrect' || group.questions.length > 0)
+            : [];
     }
 
     /**
@@ -310,6 +384,7 @@ export default class AddonModQuizReviewPage implements OnInit {
      */
     async switchMode(): Promise<void> {
         this.showAll = !this.showAll;
+        this.filter = '';
 
         // Load all questions or first page, depending on the mode.
         await this.loadPage(this.showAll ? -1 : 0);
@@ -335,6 +410,16 @@ export default class AddonModQuizReviewPage implements OnInit {
 
         if (!modalData) {
             return;
+        }
+
+        if (this.filter) {
+            // The chosen question may not be in the filtered list, go back to the normal view.
+            this.filter = '';
+            this.showAll = false;
+            this.currentPage = -2;
+            if (this.attempt) {
+                this.attempt.currentpage = -2;
+            }
         }
 
         this.changePage(modalData.page, modalData.slot);
@@ -372,6 +457,13 @@ export default class AddonModQuizReviewPage implements OnInit {
     }
 
 }
+
+type ScorecardGroup = {
+    stateClass: string; // Question state class of the group.
+    label: string; // Language string key.
+    color: string; // Ionic color.
+    questions: AddonModQuizNavigationQuestion[];
+};
 
 type LogViewOptions = {
     page?: number; // Page being viewed (if viewing pages);
