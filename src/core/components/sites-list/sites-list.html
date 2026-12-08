@@ -33,13 +33,6 @@
                 <h2>
                     <core-format-text [text]="site.siteName" [clean]="true" [siteId]="site.id" />
                 </h2>
-                @if (displaySiteUrl(site)) {
-                    <p>
-                        <a [href]="site.siteUrl" core-link [autoLogin]="!!isCurrentSite">
-                            {{ site.siteUrlWithoutProtocol }}
-                        </a>
-                    </p>
-                }
             </ion-label>
         </ion-item-divider>
     }

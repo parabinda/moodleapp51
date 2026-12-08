@@ -36,7 +36,10 @@ jobs:
       run: ionic cordova platform add android@13.0.0
     
     - name: Build Debug APK
-      run: ionic cordova build android --debug
+      # Production profile: without NODE_ENV the dev config replaces the site list and the app asks for a site URL.
+      run: |
+        npm run prod --prefix cordova-plugin-moodleapp
+        NODE_ENV=production ionic cordova build android --debug --prod
     
     - name: Upload Debug APK
       uses: actions/upload-artifact@v4

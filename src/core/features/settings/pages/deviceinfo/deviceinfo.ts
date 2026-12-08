@@ -190,8 +190,6 @@ export default class CoreSettingsDeviceInfoPage {
 
         this.deviceInfo.siteUrl = currentSite?.getURL() || firstUrl || undefined;
         this.deviceInfo.isPrefixedUrl = !!sites.length;
-        this.displaySiteUrl = !!this.deviceInfo.siteUrl &&
-            (currentSite ?? CoreSitesFactory.makeUnauthenticatedSite(this.deviceInfo.siteUrl)).shouldDisplayInformativeLinks();
 
         const basepath = await CoreFile.getBasePath();
         this.deviceInfo.fileSystemRoot = basepath;

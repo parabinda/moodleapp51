@@ -87,7 +87,6 @@ export class CoreMainMenuUserMenuComponent implements OnInit, OnDestroy {
         this.displaySwitchAccount = !currentSite.isFeatureDisabled('NoDelegate_SwitchAccount');
         this.displayContactSupport = new CoreUserAuthenticatedSupportConfig(currentSite).canContactSupport();
         this.removeAccountOnLogout = !!CoreConstants.CONFIG.removeaccountonlogout;
-        this.displaySiteUrl = currentSite.shouldDisplayInformativeLinks();
 
         this.customMenuOverrideComponent = await CoreCustomMenu.getCustomItemComponent();
 
