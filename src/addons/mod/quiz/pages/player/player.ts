@@ -29,8 +29,7 @@ import { CoreIonLoadingElement } from '@classes/ion-loading';
 import { CoreQuestionComponent } from '@features/question/components/question/question';
 import {
     CoreQuestionQuestionForView,
-    CoreQuestionsAnswers,
-} from '@features/question/services/question';
+    CoreQuestionsAnswers, CoreQuestionQuestionParsed } from '@features/question/services/question';
 import { CoreQuestionBehaviourButton, CoreQuestionHelper } from '@features/question/services/question-helper';
 import { CoreNavigator } from '@services/navigator';
 import { CoreSites, CoreSitesReadingStrategy } from '@services/sites';
@@ -130,6 +129,8 @@ export default class AddonModQuizPlayerPage implements OnInit, OnDestroy, CanLea
     protected reloadNavigation = false; // Whether navigation needs to be reloaded because some data was sent to server.
     protected changeDetector = inject(ChangeDetectorRef);
     protected element: HTMLElement = inject(ElementRef).nativeElement;
+
+    protected checkedSlot = 0; // Slot just checked, to give voice feedback when the page reloads.
 
     /**
      * @inheritdoc
@@ -258,10 +259,13 @@ export default class AddonModQuizPlayerPage implements OnInit, OnDestroy, CanLea
             this.loaded = false;
             content?.scrollToTop(); // Scroll top so the spinner is seen.
 
+            // Question checked with this click (button name like "q123:4_-submit"), 0 for other buttons.
+            this.checkedSlot = Number(/:(\d+)_-submit$/.exec(button.name)?.[1] ?? 0);
+
             try {
                 await this.loadPage(this.attempt.currentpage ?? 0);
-                this.playAnswerSound(button.name);
             } finally {
+                this.checkedSlot = 0;
                 this.loaded = true;
                 if (scrollTop != -1) {
                     // Wait for content to be rendered.
@@ -279,14 +283,14 @@ export default class AddonModQuizPlayerPage implements OnInit, OnDestroy, CanLea
     }
 
     /**
-     * Voice feedback after "Check" in multiple-try quizzes. Must run right after loading the page, before the
-     * question components move the "Try again" button out of the HTML.
+     * Voice feedback after "Check" in multiple-try quizzes. Call it with the questions as received from the site,
+     * before they're displayed.
      *
-     * @param buttonName Name of the clicked button, e.g. "q123:4_-submit".
+     * @param questions Questions just loaded.
      */
-    protected playAnswerSound(buttonName: string): void {
-        const slot = Number(/:(\d+)_-submit$/.exec(buttonName)?.[1]);
-        const question = this.questions.find(question => question.slot === slot);
+    protected playAnswerSound(questions: CoreQuestionQuestionParsed[]): void {
+        const question = questions.find(question => question.slot === this.checkedSlot);
+        this.checkedSlot = 0;
         if (!question || !['interactive', 'interactiveshow'].includes(this.quiz?.preferredbehaviour ?? '')) {
             return;
         }
@@ -620,6 +624,9 @@ export default class AddonModQuizPlayerPage implements OnInit, OnDestroy, CanLea
         // Update attempt, status could change during the execution.
         this.attempt = data.attempt;
         this.attempt.currentpage = page;
+
+        // Before the questions are displayed: their components move the "Try again" button out of the HTML.
+        this.playAnswerSound(data.questions);
 
         this.questions = data.questions;
         this.nextPage = data.nextpage;
