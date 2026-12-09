@@ -1,7 +1,7 @@
 /* eslint-disable */
 // TEMPORARY DIAGNOSTIC BUILD - not for commit. Records what the app does and ships it to the server log.
 // On screen: a small "LOG" tab on the left edge. Tap it to see the last lines, send them, or clear them.
-import { HTTP } from '@awesome-cordova-plugins/http';
+import { HTTP } from '@awesome-cordova-plugins/http/ngx';
 
 const ENDPOINT = 'https://app.evidyapith.com/local/appdebuglog.php';
 const KEY = '0b82ebc26f9e76bf409379d0';
