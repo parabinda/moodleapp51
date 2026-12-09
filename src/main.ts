@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import "./debuglog"; // TEMP diagnostic build
 import { enableProdMode, importProvidersFrom, provideAppInitializer } from '@angular/core';
 
 import { CoreConstants } from './core/constants';
