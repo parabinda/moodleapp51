@@ -184,6 +184,16 @@ if (!w.__diagLogInstalled) {
                     const tag = n.tagName ? n.tagName.toLowerCase() : '';
                     if (/^ion-(modal|alert|loading|popover|action-sheet|toast)$/.test(tag)) {
                         log('DLG+', tag + ' ' + short((n.innerText || '').trim().replace(/\s+/g, ' '), 100));
+                        if (tag === 'ion-modal') {
+                            [400, 1500, 4000, 9000, 20000].forEach((ms) => setTimeout(() => {
+                                try {
+                                    const q = (sel: string): any => n.querySelector(sel);
+                                    log('DOM', '+' + ms + 'ms modal text="' + short((n.innerText || '').replace(/\s+/g, ' ').trim(), 170) +
+                                        '" spinner=' + !!q('ion-spinner') + ' form=' + !!q('form') + ' btn=' + !!q('ion-button[type=submit]') +
+                                        ' inDoc=' + document.body.contains(n) + ' zone=' + (w.Zone ? w.Zone.current.name : 'none'));
+                                } catch (err) { log('DOM', 'snapshot failed ' + short(err)); }
+                            }, ms));
+                        }
                     }
                 });
                 m.removedNodes.forEach((n: any) => {
