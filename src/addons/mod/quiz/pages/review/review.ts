@@ -90,6 +90,7 @@ export default class AddonModQuizReviewPage implements OnInit {
     totalQuestions = 0; // Number of questions counted in the scorecard.
 
     gem?: AttemptGem; // Gem earned by this attempt.
+    protected choices: Record<number, { chosen: number[]; correct: number[] }> = {}; // Chosen/right choices by slot.
 
     protected attemptId!: number; // The attempt being reviewed.
     protected currentPage!: number; // The current page being reviewed.
@@ -178,6 +179,7 @@ export default class AddonModQuizReviewPage implements OnInit {
             await this.loadNavigation();
 
             await this.loadGem();
+            await this.loadChoices();
 
             // Load questions.
             await this.loadPage(this.currentPage);
@@ -236,6 +238,10 @@ export default class AddonModQuizReviewPage implements OnInit {
      * @param question Question.
      */
     protected prepareQuestion(question: CoreQuestionQuestionForView): void {
+        // "Your answer" / "Correct answer" tags, only for wrongly answered Assessment Test questions.
+        (question as CoreQuestionQuestionForView & { choiceTags?: { chosen: number[]; correct: number[] } }).choiceTags =
+            this.choices[question.slot];
+
         // Get the readable mark for each question.
         question.readableMark = AddonModQuizHelper.getQuestionMarkFromHtml(question.html);
 
@@ -298,6 +304,27 @@ export default class AddonModQuizReviewPage implements OnInit {
         this.numPages = lastQuestion ? lastQuestion.page + 1 : 0;
 
         this.loadScorecard();
+    }
+
+    /**
+     * Get the chosen and right choices of the wrongly answered questions. Needs the site's local_quizscorecard plugin,
+     * ignored if it isn't there.
+     */
+    protected async loadChoices(): Promise<void> {
+        this.choices = {};
+        try {
+            const result = await CoreSites.getRequiredCurrentSite().read<AttemptChoices>(
+                'local_quizscorecard_get_choices',
+                { attemptid: this.attemptId },
+            );
+            if (result.available) {
+                result.questions.forEach((item) => {
+                    this.choices[item.slot] = { chosen: item.chosen, correct: item.correct };
+                });
+            }
+        } catch {
+            this.choices = {}; // The site's plugin is not there or too old: show the review as usual.
+        }
     }
 
     /**
@@ -483,6 +510,11 @@ type ScorecardGroup = {
     label: string; // Language string key.
     color: string; // Ionic color.
     questions: AddonModQuizNavigationQuestion[];
+};
+
+type AttemptChoices = {
+    available: boolean;
+    questions: { slot: number; chosen: number[]; correct: number[] }[];
 };
 
 type AttemptGem = {

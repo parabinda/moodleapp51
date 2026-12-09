@@ -20,6 +20,7 @@
     "connectionerror": "Network connection lost. (Autosave failed).\n\nMake a note of any responses entered on this page in the last few minutes, then try to re-connect.\n\nOnce connection has been re-established, your responses should be saved and this message will disappear.",
     "continueattemptquiz": "Continue your attempt",
     "continuepreview": "Continue the last preview",
+    "correctchoice": "Correct answer",
     "errorbehaviournotsupported": "This quiz can't be attempted in the app because the question behaviour is not supported by the app:",
     "errordownloading": "Error downloading required data.",
     "errorgetattempt": "Error getting attempt data.",
@@ -83,5 +84,6 @@
     "warningdatadiscarded": "Some offline answers were discarded because the questions were modified online.",
     "warningdatadiscardedfromfinished": "Attempt unfinished because some offline answers were discarded. Please review your answers then resubmit the attempt.",
     "warningquestionsnotsupported": "This quiz contains questions not supported by the app:",
+    "youranswer": "Your answer",
     "yourfinalgradeis": "Your final grade for this quiz is {{$a}}."
 }

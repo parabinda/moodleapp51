@@ -17,6 +17,29 @@
     .answer {
         line-height: 2em;
 
+        .answer-tags {
+            margin: 0 0 .25em;
+            line-height: 1.4;
+
+            .answer-tag {
+                display: inline-block;
+                margin-right: .4em;
+                padding: 0 .6em;
+                border-radius: 1em;
+                font-size: .8em;
+                font-weight: 600;
+                color: #fff;
+
+                &.your-answer {
+                    background: var(--ion-color-danger);
+                }
+
+                &.correct-answer {
+                    background: var(--ion-color-success);
+                }
+            }
+        }
+
         .answernumber {
             min-width: 1.5em;
         }

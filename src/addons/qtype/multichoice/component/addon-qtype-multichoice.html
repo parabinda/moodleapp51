@@ -28,6 +28,16 @@
                                     <core-format-text [component]="component" [componentId]="componentId" [text]="option.text"
                                         [contextLevel]="contextLevel" [contextInstanceId]="contextInstanceId" [courseId]="courseId" />
                                 </div>
+                                @if (option.yourAnswer || option.correctChoice) {
+                                    <div class="answer-tags">
+                                        @if (option.yourAnswer) {
+                                            <span class="answer-tag your-answer">{{ 'addon.mod_quiz.youranswer' | translate }}</span>
+                                        }
+                                        @if (option.correctChoice) {
+                                            <span class="answer-tag correct-answer">&#10003; {{ 'addon.mod_quiz.correctchoice' | translate }}</span>
+                                        }
+                                    </div>
+                                }
                             </div>
 
                             @switch (option.correctClass) {
@@ -70,6 +80,16 @@
                                         <core-format-text [component]="component" [componentId]="componentId" [text]="option.text"
                                             [contextLevel]="contextLevel" [contextInstanceId]="contextInstanceId" [courseId]="courseId" />
                                     </div>
+                                    @if (option.yourAnswer || option.correctChoice) {
+                                        <div class="answer-tags">
+                                            @if (option.yourAnswer) {
+                                                <span class="answer-tag your-answer">{{ 'addon.mod_quiz.youranswer' | translate }}</span>
+                                            }
+                                            @if (option.correctChoice) {
+                                                <span class="answer-tag correct-answer">&#10003; {{ 'addon.mod_quiz.correctchoice' | translate }}</span>
+                                            }
+                                        </div>
+                                    }
                                 </div>
 
                                 @switch (option.correctClass) {

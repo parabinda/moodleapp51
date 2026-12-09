@@ -737,6 +737,19 @@ export class CoreQuestionBaseComponent<T extends AddonModQuizQuestion = AddonMod
                 option.correctColor = CoreIonicColorNames.SUCCESS;
             }
 
+            if (question.choiceTags) {
+                // Position of the option as displayed: the value for radio buttons, "choiceN" for checkboxes.
+                const position = question.multi ? Number(/choice(\d+)$/.exec(option.name)?.[1] ?? -1) : Number(option.value);
+                option.yourAnswer = question.choiceTags.chosen.includes(position);
+                option.correctChoice = question.choiceTags.correct.includes(position);
+
+                if (option.correctChoice && !option.correctClass) {
+                    // The right option the student didn't choose: show the green tick too.
+                    option.correctClass = 'correct';
+                    option.correctColor = CoreIonicColorNames.SUCCESS;
+                }
+            }
+
             question.options.push(option);
         }
 
@@ -763,6 +776,8 @@ AddonModQuizMatchQuestion | AddonModQuizMultichoiceQuestion;
  */
 export type AddonModQuizQuestionBasicData = CoreQuestionQuestion & {
     text?: string;
+    // Chosen and right choice positions of a wrongly answered Assessment Test question (local_quizscorecard).
+    choiceTags?: { chosen: number[]; correct: number[] };
 };
 
 /**
@@ -812,6 +827,8 @@ export type AddonModQuizQuestionRadioOption = {
     correctClass?: 'correct' | 'incorrect' | 'partiallycorrect';
     correctColor?: CoreIonicColorNames;
     feedback?: string;
+    yourAnswer?: boolean; // Tag "Your answer" (wrongly answered Assessment Test question).
+    correctChoice?: boolean; // Tag "Correct answer" (wrongly answered Assessment Test question).
 };
 
 /**
