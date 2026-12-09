@@ -62,6 +62,8 @@ export class AddonModQuizPreflightModalComponent implements OnInit {
      * @inheritdoc
      */
     async ngOnInit(): Promise<void> {
+        // eslint-disable-next-line no-console
+        console.log("[DIAG] preflight-modal ngOnInit start quiz=" + !!this.quiz + " rules=" + JSON.stringify(this.rules) + " attempt=" + !!this.attempt);
         this.title = this.title || Translate.instant('addon.mod_quiz.startattempt');
         this.siteId = this.siteId || CoreSites.getCurrentSiteId();
         this.rules = this.rules || [];
@@ -74,6 +76,8 @@ export class AddonModQuizPreflightModalComponent implements OnInit {
             const quiz = this.quiz;
 
             await Promise.all(this.rules.map(async (rule) => {
+                // eslint-disable-next-line no-console
+                console.log("[DIAG] rule check start " + rule);
                 // Check if preflight is required for rule and, if so, get the component to render it.
                 const required = await AddonModQuizAccessRuleDelegate.isPreflightCheckRequiredForRule(
                     rule,
@@ -83,11 +87,15 @@ export class AddonModQuizPreflightModalComponent implements OnInit {
                     this.siteId,
                 );
 
+                // eslint-disable-next-line no-console
+                console.log("[DIAG] rule " + rule + " required=" + required);
                 if (!required) {
                     return;
                 }
 
                 const component = await AddonModQuizAccessRuleDelegate.getPreflightComponent(rule);
+                // eslint-disable-next-line no-console
+                console.log("[DIAG] rule " + rule + " component=" + !!component);
                 if (!component) {
                     return;
                 }
@@ -106,8 +114,12 @@ export class AddonModQuizPreflightModalComponent implements OnInit {
             }));
 
         } catch (error) {
+            // eslint-disable-next-line no-console
+            console.log("[DIAG] preflight-modal error " + String(error));
             CoreAlerts.showError(error, { default: 'Error loading rules' });
         } finally {
+            // eslint-disable-next-line no-console
+            console.log("[DIAG] preflight-modal loaded=true");
             this.loaded = true;
         }
     }

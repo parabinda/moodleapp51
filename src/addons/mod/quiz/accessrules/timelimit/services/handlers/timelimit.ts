@@ -31,7 +31,11 @@ export class AddonModQuizAccessTimeLimitHandlerService implements AddonModQuizAc
      * @inheritdoc
      */
     async getPreflightComponent(): Promise<Type<unknown>> {
+        // eslint-disable-next-line no-console
+        console.log("[DIAG] importing timelimit component chunk");
         const { AddonModQuizAccessTimeLimitComponent } = await import('../../component/timelimit');
+        // eslint-disable-next-line no-console
+        console.log("[DIAG] timelimit component chunk loaded");
 
         return AddonModQuizAccessTimeLimitComponent;
     }

@@ -5,7 +5,7 @@ import { HTTP } from '@awesome-cordova-plugins/http/ngx';
 
 const ENDPOINT = 'https://app.evidyapith.com/local/appdebuglog.php';
 const KEY = '0b82ebc26f9e76bf409379d0';
-const MAX_LINES = 400;
+const MAX_LINES = 1200;
 
 const w: any = window;
 if (!w.__diagLogInstalled) {
@@ -40,6 +40,7 @@ if (!w.__diagLogInstalled) {
         return String(Math.floor(d / 1000)).padStart(4, '0') + '.' + String(d % 1000).padStart(3, '0');
     };
     const log = (kind: string, msg: string): void => {
+        if (/assets\/fonts\/|tokenpluginfile|overviewfiles|\/assets\/img/.test(msg)) { return; }
         const line = stamp() + ' ' + kind.padEnd(5) + ' ' + msg;
         lines.push(line); unsent.push(line);
         if (lines.length > MAX_LINES) { lines.shift(); }
