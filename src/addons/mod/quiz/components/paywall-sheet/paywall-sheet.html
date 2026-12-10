@@ -1,0 +1,33 @@
+<ion-content>
+    <div class="addon-mod-quiz-paywall">
+        <div class="paywall-head">
+            <ion-icon name="fas-lock" aria-hidden="true" />
+            <div>
+                <h2>{{ 'addon.mod_quiz.paywalltitle' | translate }}</h2>
+                <p>{{ locks.classname }}</p>
+            </div>
+            <ion-button fill="clear" class="paywall-close" (click)="close()" [ariaLabel]="'core.close' | translate">
+                <ion-icon slot="icon-only" name="fas-xmark" aria-hidden="true" />
+            </ion-button>
+        </div>
+
+        @if (locks.subjects.length) {
+            <p class="paywall-subtitle">{{ 'addon.mod_quiz.paywallsubjects' | translate }}</p>
+            <ul class="paywall-subjects">
+                @for (subject of locks.subjects; track subject.id) {
+                    <li>
+                        <ion-icon name="fas-circle-check" aria-hidden="true" />
+                        <span>{{ subject.name }}</span>
+                    </li>
+                }
+            </ul>
+        }
+
+        <ion-button expand="block" (click)="unlock()">
+            {{ 'addon.mod_quiz.paywallunlock' | translate: { price: locks.price } }}
+        </ion-button>
+        <ion-button expand="block" fill="clear" (click)="close()">
+            {{ 'addon.mod_quiz.paywallnotnow' | translate }}
+        </ion-button>
+    </div>
+</ion-content>

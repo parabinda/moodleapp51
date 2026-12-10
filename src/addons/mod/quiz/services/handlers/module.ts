@@ -14,12 +14,13 @@
 
 import { Injectable, Type } from '@angular/core';
 
-import { CoreCourseModuleHandler } from '@features/course/services/module-delegate';
-import { makeSingleton } from '@singletons';
+import { CoreCourseModuleHandler, CoreCourseModuleHandlerData } from '@features/course/services/module-delegate';
+import { makeSingleton, Translate } from '@singletons';
 import { CoreModuleHandlerBase } from '@features/course/classes/module-base-handler';
 import { ADDON_MOD_QUIZ_MODNAME, ADDON_MOD_QUIZ_PAGE_NAME } from '../../constants';
 import { ModFeature, ModPurpose } from '@addons/mod/constants';
 import { AddonModQuiz } from '../quiz';
+import { AddonModQuizPaywall } from '../paywall';
 import { CoreCourseModuleData } from '@features/course/services/course-helper';
 import { CoreSitesReadingStrategy } from '@services/sites';
 
@@ -48,6 +49,40 @@ export class AddonModQuizModuleHandlerService extends CoreModuleHandlerBase impl
         [ModFeature.PLAGIARISM]: true,
         [ModFeature.MOD_PURPOSE]: ModPurpose.ASSESSMENT,
     };
+
+    /**
+     * @inheritdoc
+     */
+    async getData(
+        module: CoreCourseModuleData,
+        courseId: number,
+        sectionId?: number,
+        forCoursePage?: boolean,
+    ): Promise<CoreCourseModuleHandlerData> {
+        const data = await super.getData(module, courseId, sectionId, forCoursePage);
+
+        // Paid quizzes the user has not unlocked: mark them, and show the payment sheet instead of opening them.
+        const locks = await AddonModQuizPaywall.getLocks(courseId);
+        if (!locks || locks.paid || !locks.lockedcmids.includes(module.id)) {
+            return data;
+        }
+
+        const openQuiz = data.action;
+        data.extraBadge = `\uD83D\uDD12 ${Translate.instant('addon.mod_quiz.paywallpaid')}`;
+        data.action = async (event, module, courseId, options) => {
+            const current = await AddonModQuizPaywall.getLocksIfLocked(courseId, module.id);
+            if (current) {
+                event?.preventDefault();
+                await AddonModQuizPaywall.showSheet(current);
+
+                return;
+            }
+
+            await openQuiz?.(event, module, courseId, options);
+        };
+
+        return data;
+    }
 
     /**
      * @inheritdoc

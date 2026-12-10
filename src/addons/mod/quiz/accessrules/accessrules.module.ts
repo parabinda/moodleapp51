@@ -15,6 +15,7 @@
 import { NgModule } from '@angular/core';
 
 import { AddonModQuizAccessDelayBetweenAttemptsModule } from './delaybetweenattempts/delaybetweenattempts.module';
+import { AddonModQuizAccessEvidyaPaywallModule } from './evidyapaywall/evidyapaywall.module';
 import { AddonModQuizAccessIpAddressModule } from './ipaddress/ipaddress.module';
 import { AddonModQuizAccessNumAttemptsModule } from './numattempts/numattempts.module';
 import { AddonModQuizAccessOfflineAttemptsModule } from './offlineattempts/offlineattempts.module';
@@ -27,6 +28,7 @@ import { AddonModQuizAccessTimeLimitModule } from './timelimit/timelimit.module'
 @NgModule({
     imports: [
         AddonModQuizAccessDelayBetweenAttemptsModule,
+        AddonModQuizAccessEvidyaPaywallModule,
         AddonModQuizAccessIpAddressModule,
         AddonModQuizAccessNumAttemptsModule,
         AddonModQuizAccessOfflineAttemptsModule,
