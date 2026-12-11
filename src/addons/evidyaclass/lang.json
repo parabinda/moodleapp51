@@ -1,0 +1,10 @@
+{
+    "changeclass": "Change class",
+    "confirmswitch": "Switch from {{from}} to {{to}}? You will leave the courses of {{from}}. Your progress is kept and comes back if you switch back.",
+    "continue": "Continue",
+    "intro": "Pick the class you study in. You will see the subjects of this class only.",
+    "lockedpaid": "You have paid for {{name}}, so your class can no longer be changed here. Please contact support if you need to change it.",
+    "paid": "Paid",
+    "selectclass": "Select your class",
+    "yourclass": "Your class: {{name}}"
+}

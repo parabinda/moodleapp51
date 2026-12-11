@@ -25,6 +25,7 @@ export type AddonModQuizLocks = {
     paid: boolean; // Whether the user has paid for the class.
     classname: string; // Class name, e.g. Class 10 CBSE.
     price: number; // Price in INR.
+    listprice?: number; // Crossed-out list price in INR (0 or missing: none).
     payurl: string; // Payment page.
     lockedcmids: number[]; // Locked quizzes (course module ids).
     subjects: { id: number; name: string }[]; // Subjects the payment opens.

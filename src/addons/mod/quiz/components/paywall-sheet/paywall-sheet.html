@@ -23,6 +23,9 @@
             </ul>
         }
 
+        @if (locks.listprice && locks.listprice > locks.price) {
+            <p class="paywall-price"><del>₹{{ locks.listprice }}</del> <strong>₹{{ locks.price }}</strong></p>
+        }
         <ion-button expand="block" (click)="unlock()">
             {{ 'addon.mod_quiz.paywallunlock' | translate: { price: locks.price } }}
         </ion-button>

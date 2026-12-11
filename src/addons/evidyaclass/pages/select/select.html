@@ -1,0 +1,64 @@
+<ion-header>
+    <ion-toolbar>
+        @if (changing) {
+            <ion-buttons slot="start">
+                <ion-back-button [text]="'core.back' | translate" />
+            </ion-buttons>
+        }
+        <ion-title>
+            <h1>{{ 'addon.evidyaclass.selectclass' | translate }}</h1>
+        </ion-title>
+        @if (!changing) {
+            <ion-buttons slot="end">
+                <ion-button fill="clear" (click)="logout()" [ariaLabel]="'core.mainmenu.logout' | translate">
+                    <ion-icon name="fas-right-from-bracket" slot="icon-only" aria-hidden="true" />
+                </ion-button>
+            </ion-buttons>
+        }
+    </ion-toolbar>
+</ion-header>
+<ion-content class="limited-width">
+    <ion-refresher slot="fixed" [disabled]="!loaded" (ionRefresh)="refresh($event.target)">
+        <ion-refresher-content pullingText="{{ 'core.pulltorefresh' | translate }}" />
+    </ion-refresher>
+    <core-loading [hideUntil]="loaded">
+        @if (info) {
+            <div class="addon-evidyaclass-intro">
+                @if (info.locked && current) {
+                    <core-alert-card type="info" [message]="'addon.evidyaclass.lockedpaid' | translate: { name: current.name }" />
+                } @else if (current) {
+                    <p>{{ 'addon.evidyaclass.yourclass' | translate: { name: current.name } }}</p>
+                } @else {
+                    <p>{{ 'addon.evidyaclass.intro' | translate }}</p>
+                }
+            </div>
+
+            <ion-list class="addon-evidyaclass-list">
+                <ion-radio-group [value]="selected">
+                    @for (item of info.classes; track item.id) {
+                        <ion-item class="ion-text-wrap addon-evidyaclass-item" [class.is-current]="item.id === current?.id"
+                            [disabled]="!item.canselect" [button]="item.canselect" [detail]="false" (click)="pick(item)">
+                            <ion-radio [value]="item.id" justify="start" labelPlacement="end" [disabled]="!item.canselect">
+                                <div class="addon-evidyaclass-row">
+                                    <span class="addon-evidyaclass-name">{{ item.name }}</span>
+                                    @if (item.paid) {
+                                        <ion-badge color="success">{{ 'addon.evidyaclass.paid' | translate }}</ion-badge>
+                                    } @else {
+                                        <span class="addon-evidyaclass-price">
+                                            @if (item.listprice > item.price) {
+                                                <del>₹{{ item.listprice }}</del>
+                                            }
+                                            <strong>₹{{ item.price }}</strong>
+                                        </span>
+                                    }
+                                </div>
+                            </ion-radio>
+                        </ion-item>
+                    }
+                </ion-radio-group>
+            </ion-list>
+        } @else {
+            <core-empty-box icon="fas-graduation-cap" [message]="'core.networkerrormsg' | translate" />
+        }
+    </core-loading>
+</ion-content>

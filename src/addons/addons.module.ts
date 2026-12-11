@@ -21,6 +21,7 @@ import { AddonCalendarModule } from './calendar/calendar.module';
 import { AddonCompetencyModule } from './competency/competency.module';
 import { AddonCourseCompletionModule } from './coursecompletion/coursecompletion.module';
 import { AddonEnrolModule } from './enrol/enrol.module';
+import { AddonEvidyaClassModule } from './evidyaclass/evidyaclass.module';
 import { AddonFilterModule } from './filter/filter.module';
 import { AddonMessageOutputModule } from './messageoutput/messageoutput.module';
 import { AddonMessagesModule } from './messages/messages.module';
@@ -44,6 +45,7 @@ import { AddonUserProfileFieldModule } from './userprofilefield/userprofilefield
         AddonCompetencyModule,
         AddonCourseCompletionModule,
         AddonEnrolModule,
+        AddonEvidyaClassModule,
         AddonFilterModule,
         AddonMessageOutputModule,
         AddonMessagesModule,

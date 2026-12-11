@@ -1,0 +1,47 @@
+:host {
+    .addon-evidyaclass-intro {
+        padding: 16px 16px 4px;
+
+        p {
+            margin: 0;
+            color: var(--subdued-text-color);
+        }
+    }
+
+    .addon-evidyaclass-item {
+        --min-height: 64px;
+        margin: 8px 12px;
+        border: 1px solid var(--stroke);
+        border-radius: 12px;
+
+        &.is-current {
+            border-color: var(--primary);
+        }
+    }
+
+    ion-radio {
+        width: 100%;
+    }
+
+    .addon-evidyaclass-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .addon-evidyaclass-name {
+        font-weight: 600;
+        font-size: 1.05rem;
+    }
+
+    .addon-evidyaclass-price {
+        white-space: nowrap;
+
+        del {
+            color: var(--subdued-text-color);
+            margin-inline-end: 6px;
+        }
+    }
+}

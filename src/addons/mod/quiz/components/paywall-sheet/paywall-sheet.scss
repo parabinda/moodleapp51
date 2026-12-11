@@ -29,6 +29,18 @@
             }
         }
 
+        .paywall-price {
+            margin: 4px 0 8px;
+            font-size: 1.3rem;
+            text-align: center;
+
+            del {
+                color: var(--ion-color-medium);
+                font-size: 1rem;
+                margin-inline-end: 6px;
+            }
+        }
+
         .paywall-subtitle {
             margin: 12px 0 4px;
             font-weight: 600;
