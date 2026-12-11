@@ -9,6 +9,18 @@ jobs:
     
     steps:
     - uses: actions/checkout@v4
+
+    - name: Firebase config (push notifications)
+      # The real google-services.json lives in the repository secret GOOGLE_SERVICES_JSON (the repo is public).
+      env:
+        GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      run: |
+        if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+          printf "%s" "$GOOGLE_SERVICES_JSON" > google-services.json
+          python3 -c "import json; d = json.load(open('google-services.json')); print('Firebase project:', d['project_info']['project_id'])"
+        else
+          echo "GOOGLE_SERVICES_JSON secret not set: building with the placeholder (no push notifications)"
+        fi
     
     - uses: actions/setup-node@v4
       with:
