@@ -14,8 +14,7 @@
             <form [formGroup]="form" (ngSubmit)="submit($event)" class="addon-evidyasignup-form">
                 <ion-item class="ion-text-wrap">
                     <ion-input labelPlacement="stacked" formControlName="firstname" autocomplete="given-name"
-                        autocapitalize="words" enterkeyhint="next" [label]="'addon.evidyasignup.firstname' | translate"
-                        (ionBlur)="suggestUsername()" />
+                        autocapitalize="words" enterkeyhint="next" [label]="'addon.evidyasignup.firstname' | translate" />
                 </ion-item>
                 @if (errors.firstname) {
                     <p class="addon-evidyasignup-error">{{ errors.firstname }}</p>
@@ -23,8 +22,7 @@
 
                 <ion-item class="ion-text-wrap">
                     <ion-input labelPlacement="stacked" formControlName="lastname" autocomplete="family-name"
-                        autocapitalize="words" enterkeyhint="next" [label]="'addon.evidyasignup.lastname' | translate"
-                        (ionBlur)="suggestUsername()" />
+                        autocapitalize="words" enterkeyhint="next" [label]="'addon.evidyasignup.lastname' | translate" />
                 </ion-item>
                 @if (errors.lastname) {
                     <p class="addon-evidyasignup-error">{{ errors.lastname }}</p>
@@ -32,78 +30,101 @@
 
                 <ion-item class="ion-text-wrap">
                     <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="mobile" autocomplete="tel"
-                        maxlength="15" enterkeyhint="next" [label]="'addon.evidyasignup.mobile' | translate" />
+                        maxlength="15" enterkeyhint="next" [label]="'addon.evidyasignup.mobile' | translate"
+                        (ionInput)="mobileTyped()" (ionBlur)="mobileLeft()" />
+                    @if (phone === 'checking') {
+                        <ion-spinner slot="end" [attr.aria-label]="'addon.evidyasignup.checkingphone' | translate" />
+                    } @else if (phone === 'checked') {
+                        <ion-icon slot="end" name="fas-circle-check" color="success" aria-hidden="true" />
+                    }
                 </ion-item>
                 @if (errors.mobile) {
                     <p class="addon-evidyasignup-error">{{ errors.mobile }}</p>
                 }
-
-                <ion-item class="ion-text-wrap">
-                    <ion-input labelPlacement="stacked" formControlName="username" autocapitalize="none" autocorrect="off"
-                        autocomplete="username" enterkeyhint="next" [label]="'addon.evidyasignup.username' | translate"
-                        [helperText]="'addon.evidyasignup.usernamehelp' | translate" (ionInput)="usernameTyped()" />
-                </ion-item>
-                @if (errors.username) {
-                    <p class="addon-evidyasignup-error">{{ errors.username }}</p>
+                @if (phone === 'checking') {
+                    <p class="addon-evidyasignup-help" aria-live="polite">{{ 'addon.evidyasignup.checkingphone' | translate }}</p>
+                } @else if (phone === 'checked') {
+                    <p class="addon-evidyasignup-ok" aria-live="polite">{{ 'addon.evidyasignup.phonechecked' | translate }}</p>
+                } @else if (phone === 'idle' && !errors.mobile) {
+                    <p class="addon-evidyasignup-help">{{ 'addon.evidyasignup.mobilehelp' | translate }}</p>
                 }
 
-                <ion-item class="ion-text-wrap">
-                    <ion-input labelPlacement="stacked" type="password" formControlName="password" [clearOnEdit]="false"
-                        autocomplete="new-password" enterkeyhint="next" [label]="'addon.evidyasignup.password' | translate">
-                        <ion-input-password-toggle slot="end" showIcon="fas-eye" hideIcon="fas-eye-slash" />
-                    </ion-input>
-                </ion-item>
-                @if (settings?.passwordrules) {
-                    <p class="addon-evidyasignup-help">{{ settings?.passwordrules }}</p>
-                }
-                @if (errors.password) {
-                    <p class="addon-evidyasignup-error">{{ errors.password }}</p>
-                }
-
-                <ion-item class="ion-text-wrap" lines="none">
-                    <ion-checkbox formControlName="under18" labelPlacement="end" justify="start">
-                        {{ 'addon.evidyasignup.under18' | translate }}
-                    </ion-checkbox>
-                </ion-item>
-                @if (form.value.under18) {
-                    <ion-item class="ion-text-wrap">
-                        <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="parentmobile"
-                            maxlength="15" [label]="'addon.evidyasignup.parentmobile' | translate" />
-                    </ion-item>
-                    @if (errors.parentmobile) {
-                        <p class="addon-evidyasignup-error">{{ errors.parentmobile }}</p>
-                    }
-                }
-
-                <ion-item class="ion-text-wrap">
-                    <ion-input labelPlacement="stacked" type="email" inputmode="email" formControlName="email"
-                        autocomplete="email" autocapitalize="none" [label]="'addon.evidyasignup.email' | translate" />
-                </ion-item>
-                @if (errors.email) {
-                    <p class="addon-evidyasignup-error">{{ errors.email }}</p>
-                }
-
-                @if (needCode) {
+                @if (phone === 'needcode') {
                     <ion-item class="ion-text-wrap">
                         <ion-input labelPlacement="stacked" type="text" inputmode="numeric" formControlName="code" maxlength="6"
-                            autocomplete="one-time-code" [label]="'addon.evidyasignup.code' | translate" />
+                            autocomplete="one-time-code" [label]="'addon.evidyasignup.code' | translate" (ionInput)="codeTyped()" />
                     </ion-item>
                     @if (errors.code) {
                         <p class="addon-evidyasignup-error">{{ errors.code }}</p>
                     }
-                    <ion-button fill="clear" size="small" (click)="resendCode()">
+                    <ion-button fill="clear" size="small" (click)="checkPhone()">
                         {{ 'addon.evidyasignup.resendcode' | translate }}
                     </ion-button>
+                }
+
+                @if (showRest) {
+                    <ion-item class="ion-text-wrap">
+                        <ion-input labelPlacement="stacked" formControlName="username" autocapitalize="none" autocorrect="off"
+                            autocomplete="username" enterkeyhint="next" [label]="'addon.evidyasignup.username' | translate"
+                            [helperText]="'addon.evidyasignup.usernamehelp' | translate" (ionInput)="usernameTyped()" />
+                    </ion-item>
+                    @if (errors.username) {
+                        <p class="addon-evidyasignup-error">{{ errors.username }}</p>
+                    }
+
+                    <ion-item class="ion-text-wrap">
+                        <ion-input labelPlacement="stacked" type="password" formControlName="password" [clearOnEdit]="false"
+                            autocomplete="new-password" enterkeyhint="next" [label]="'addon.evidyasignup.password' | translate">
+                            <ion-input-password-toggle slot="end" showIcon="fas-eye" hideIcon="fas-eye-slash" />
+                        </ion-input>
+                    </ion-item>
+                    @if (settings?.passwordrules) {
+                        <p class="addon-evidyasignup-help">{{ settings?.passwordrules }}</p>
+                    }
+                    @if (errors.password) {
+                        <p class="addon-evidyasignup-error">{{ errors.password }}</p>
+                    }
+
+                    <ion-item class="ion-text-wrap" lines="none">
+                        <ion-checkbox formControlName="under18" labelPlacement="end" justify="start">
+                            {{ 'addon.evidyasignup.under18' | translate }}
+                        </ion-checkbox>
+                    </ion-item>
+                    @if (form.value.under18) {
+                        <ion-item class="ion-text-wrap">
+                            <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="parentmobile"
+                                maxlength="15" [label]="'addon.evidyasignup.parentmobile' | translate" />
+                        </ion-item>
+                        @if (errors.parentmobile) {
+                            <p class="addon-evidyasignup-error">{{ errors.parentmobile }}</p>
+                        }
+                    }
+
+                    <ion-item class="ion-text-wrap">
+                        <ion-input labelPlacement="stacked" type="email" inputmode="email" formControlName="email"
+                            autocomplete="email" autocapitalize="none" [label]="'addon.evidyasignup.email' | translate" />
+                    </ion-item>
+                    @if (errors.email) {
+                        <p class="addon-evidyasignup-error">{{ errors.email }}</p>
+                    }
                 }
 
                 @if (errors.general) {
                     <core-alert-card type="danger" [message]="errors.general" />
                 }
 
-                <ion-button expand="block" type="submit" class="ion-margin ion-text-wrap">
-                    {{ 'addon.evidyasignup.createaccount' | translate }}
-                </ion-button>
+                @if (showRest) {
+                    <ion-button expand="block" type="submit" class="ion-margin ion-text-wrap">
+                        {{ 'addon.evidyasignup.join' | translate }}
+                    </ion-button>
+                }
             </form>
+
+            @if (emailSignup) {
+                <ion-button expand="block" fill="clear" class="ion-margin ion-text-wrap" (click)="openEmailSignup()">
+                    {{ 'addon.evidyasignup.emailinstead' | translate }}
+                </ion-button>
+            }
         } @else {
             <core-empty-box icon="fas-user-plus" [message]="'addon.evidyasignup.signupnotavailable' | translate" />
         }

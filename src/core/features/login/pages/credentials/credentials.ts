@@ -72,6 +72,7 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
     authInstructions?: string;
     canSignup?: boolean;
     evidyaSignup = false; // The site has eVidya app signup (auth_evidyaotp): own signup page, login with mobile.
+    protected emailSignupToo = false; // Moodle's email signup is on too: offered from the eVidya signup page.
     pageLoaded = false;
     isBrowserSSO = false;
     showForgottenPassword = true;
@@ -237,6 +238,7 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
         this.authInstructions = this.siteConfig.authinstructions ||
             (this.canSignup ? Translate.instant('core.login.loginsteps') : '');
         if (this.evidyaSignup) {
+            this.emailSignupToo = this.canSignup;
             this.canSignup = true;
             this.authInstructions = Translate.instant('addon.evidyasignup.firsttimeintro');
         }
@@ -368,7 +370,9 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
      */
     openEmailSignup(): void {
         if (this.evidyaSignup) {
-            CoreNavigator.navigate(`/${ADDON_EVIDYASIGNUP_PAGE_NAME}`, { params: { siteUrl: this.site.getURL() } });
+            CoreNavigator.navigate(`/${ADDON_EVIDYASIGNUP_PAGE_NAME}`, {
+                params: { siteUrl: this.site.getURL(), emailSignup: this.emailSignupToo },
+            });
 
             return;
         }
