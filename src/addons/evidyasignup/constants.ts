@@ -13,5 +13,6 @@
 // limitations under the License.
 
 export const ADDON_EVIDYASIGNUP_PAGE_NAME = 'evidyasignup';
+export const ADDON_EVIDYASIGNUP_FORGOT_PAGE_NAME = 'evidyaforgot';
 export const ADDON_EVIDYASIGNUP_PROFILE_PAGE_NAME = 'evidyaprofile';
 export const ADDON_EVIDYASIGNUP_CODE_EVENT = 'addon_evidyasignup_code';

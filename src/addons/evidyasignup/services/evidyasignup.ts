@@ -19,7 +19,11 @@ import { CoreSites } from '@services/sites';
 import { CoreNavigator } from '@services/navigator';
 import { CoreEvents } from '@static/events';
 import { CoreError } from '@classes/errors/error';
-import { ADDON_EVIDYASIGNUP_CODE_EVENT, ADDON_EVIDYASIGNUP_PROFILE_PAGE_NAME } from '../constants';
+import {
+    ADDON_EVIDYASIGNUP_CODE_EVENT,
+    ADDON_EVIDYASIGNUP_FORGOT_PAGE_NAME,
+    ADDON_EVIDYASIGNUP_PROFILE_PAGE_NAME,
+} from '../constants';
 
 /**
  * A problem with one field (or "general"), from the site's auth_evidyaotp plugin.
@@ -36,6 +40,31 @@ export type AddonEvidyaSignupSettings = {
     enabled: boolean;
     allownopush: boolean;
     passwordrules: string;
+    support: AddonEvidyaSignupSupport;
+};
+
+/**
+ * Who to contact for help (set in the site, Site administration > Plugins > Authentication > eVidya app signup).
+ */
+export type AddonEvidyaSignupSupport = {
+    email: string;
+    whatsapp: string; // With country code, digits only.
+    phone: string; // With country code, digits only.
+    message: string;
+};
+
+/**
+ * Result of auth_evidyaotp_request_reset.
+ */
+export type AddonEvidyaSignupResetRequest = {
+    success: boolean;
+    challengeid: string;
+    channel: string; // push: sent to the phone(s) of the account; email: sent to the email.
+    hint: string; // Email with hidden letters.
+    canemail: boolean; // The account also has an email: offer "send to my email instead".
+    nocontact: boolean; // Nothing to reach the student with: show the support contact.
+    support: AddonEvidyaSignupSupport;
+    errors: AddonEvidyaSignupFieldError[];
 };
 
 /**
@@ -102,6 +131,63 @@ export class AddonEvidyaSignupService {
      */
     requestCode(siteUrl: string, pushToken: string): Promise<AddonEvidyaSignupCodeRequest> {
         return this.call(siteUrl, 'auth_evidyaotp_request_code', { pushtoken: pushToken });
+    }
+
+    /**
+     * Forgotten password: ask for a code (sent to the phone or email of the account).
+     *
+     * @param siteUrl Site URL.
+     * @param login User ID, mobile number or email as typed.
+     * @param channel '' (phone first) or 'email'.
+     * @returns Request result.
+     */
+    requestReset(siteUrl: string, login: string, channel = ''): Promise<AddonEvidyaSignupResetRequest> {
+        return this.call(siteUrl, 'auth_evidyaotp_request_reset', { login, channel });
+    }
+
+    /**
+     * Forgotten password: check the code and set the new password.
+     *
+     * @param siteUrl Site URL.
+     * @param challengeId From requestReset.
+     * @param code Code.
+     * @param password New password.
+     * @returns Result.
+     */
+    confirmReset(
+        siteUrl: string,
+        challengeId: string,
+        code: string,
+        password: string,
+    ): Promise<{ success: boolean; username: string; errors: AddonEvidyaSignupFieldError[] }> {
+        return this.call(siteUrl, 'auth_evidyaotp_confirm_reset', { challengeid: challengeId, code, password });
+    }
+
+    /**
+     * Open the forgotten password page of eVidya, if the site has it.
+     *
+     * @param siteUrl Site URL.
+     * @param login What the student already typed.
+     * @returns Whether it was opened (false: use Moodle's own page).
+     */
+    async openForgotPassword(siteUrl: string, login: string): Promise<boolean> {
+        const settings = await this.getSettings(siteUrl);
+        if (!settings?.enabled || !settings.support) {
+            return false; // No plugin, or an old plugin version without password reset.
+        }
+        await CoreNavigator.navigate(`/${ADDON_EVIDYASIGNUP_FORGOT_PAGE_NAME}`, { params: { siteUrl, login } });
+
+        return true;
+    }
+
+    /**
+     * The code of a challenge, if it already arrived by push.
+     *
+     * @param challengeId Challenge id.
+     * @returns Code.
+     */
+    peekCode(challengeId: string): string | undefined {
+        return this.codes[challengeId];
     }
 
     /**

@@ -359,9 +359,22 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
     }
 
     /**
+     * Text key of the first box: "User ID or mobile number" on eVidya sites.
+     *
+     * @returns Language key.
+     */
+    get usernameLabel(): string {
+        return this.evidyaSignup ? 'addon.evidyasignup.usernameormobile' : 'core.login.username';
+    }
+
+    /**
      * Forgotten password button clicked.
      */
-    forgottenPassword(): void {
+    async forgottenPassword(): Promise<void> {
+        // eVidya: our own page (code to the phone or email of the account); Moodle's page when the site has no plugin.
+        if (await AddonEvidyaSignup.openForgotPassword(this.site.getURL(), this.credForm.value.username || '')) {
+            return;
+        }
         CoreLoginHelper.forgottenPasswordClicked(this.site.getURL(), this.credForm.value.username, this.siteConfig);
     }
 

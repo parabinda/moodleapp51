@@ -36,6 +36,7 @@ import { CoreLoadings } from '@services/overlays/loadings';
 import { CoreLoginMethodsComponent, CoreLoginMethodsCurrentLogin } from '@features/login/components/login-methods/login-methods';
 import { CoreAlerts } from '@services/overlays/alerts';
 import { CoreSharedModule } from '@/core/shared.module';
+import { AddonEvidyaSignup } from '@addons/evidyasignup/services/evidyasignup';
 import { CoreSiteLogoComponent } from '../../../../components/site-logo/site-logo';
 import { CoreLoginExceededAttemptsComponent } from '../../components/exceeded-attempts/exceeded-attempts';
 import { CoreLoginIdentityProviderComponent } from '../../components/identity-provider/identity-provider';
@@ -334,7 +335,11 @@ export default class CoreLoginReconnectPage implements OnInit, OnDestroy {
     /**
      * Forgotten password button clicked.
      */
-    forgottenPassword(): void {
+    async forgottenPassword(): Promise<void> {
+        // eVidya: our own page (code to the phone or email of the account); Moodle's page when the site has no plugin.
+        if (await AddonEvidyaSignup.openForgotPassword(this.site.getURL(), this.username || '')) {
+            return;
+        }
         CoreLoginHelper.forgottenPasswordClicked(this.site.getURL(), this.username, this.siteConfig);
     }
 

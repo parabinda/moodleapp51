@@ -1,0 +1,123 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button [text]="'core.back' | translate" />
+        </ion-buttons>
+        <ion-title>
+            <h1>{{ 'addon.evidyasignup.forgottitle' | translate }}</h1>
+        </ion-title>
+    </ion-toolbar>
+</ion-header>
+<ion-content class="limited-width">
+    <core-loading [hideUntil]="loaded">
+        @if (!settings?.enabled) {
+            <core-empty-box icon="fas-key" [message]="'addon.evidyasignup.signupnotavailable' | translate" />
+        } @else {
+            <form [formGroup]="form">
+                @if (step === 'ask') {
+                    <p class="addon-evidyasignup-intro">{{ 'addon.evidyasignup.forgotintro' | translate }}</p>
+                    <ion-item class="ion-text-wrap">
+                        <ion-input labelPlacement="stacked" formControlName="login" autocapitalize="none" autocorrect="off"
+                            autocomplete="username" enterkeyhint="go" [label]="'addon.evidyasignup.forgotlogin' | translate"
+                            (keyup.enter)="sendCode($event)" />
+                    </ion-item>
+                    @if (errors.login) {
+                        <p class="addon-evidyasignup-error">{{ errors.login }}</p>
+                    }
+                    @if (errors.general) {
+                        <core-alert-card type="danger" [message]="errors.general" />
+                    }
+                    <ion-button expand="block" class="ion-margin ion-text-wrap" (click)="sendCode($event)">
+                        {{ 'addon.evidyasignup.sendcode' | translate }}
+                    </ion-button>
+                }
+
+                @if (step === 'code' && request) {
+                    <p class="addon-evidyasignup-intro">
+                        @if (request.channel === 'email') {
+                            {{ 'addon.evidyasignup.codesentemail' | translate: { $a: request.hint } }}
+                        } @else {
+                            {{ 'addon.evidyasignup.codesentpush' | translate }}
+                        }
+                    </p>
+
+                    <ion-item class="ion-text-wrap">
+                        <ion-input labelPlacement="stacked" type="text" inputmode="numeric" formControlName="code" maxlength="6"
+                            autocomplete="one-time-code" [label]="'addon.evidyasignup.code' | translate" />
+                    </ion-item>
+                    @if (errors.code) {
+                        <p class="addon-evidyasignup-error">{{ errors.code }}</p>
+                    }
+
+                    <ion-item class="ion-text-wrap">
+                        <ion-input labelPlacement="stacked" type="password" formControlName="password" [clearOnEdit]="false"
+                            autocomplete="new-password" enterkeyhint="next" [label]="'addon.evidyasignup.newpassword' | translate">
+                            <ion-input-password-toggle slot="end" showIcon="fas-eye" hideIcon="fas-eye-slash" />
+                        </ion-input>
+                    </ion-item>
+                    @if (settings?.passwordrules) {
+                        <p class="addon-evidyasignup-help">{{ settings?.passwordrules }}</p>
+                    }
+                    @if (errors.password) {
+                        <p class="addon-evidyasignup-error">{{ errors.password }}</p>
+                    }
+
+                    <ion-item class="ion-text-wrap">
+                        <ion-input labelPlacement="stacked" type="password" formControlName="password2" [clearOnEdit]="false"
+                            autocomplete="new-password" enterkeyhint="go" [label]="'addon.evidyasignup.repeatpassword' | translate"
+                            (keyup.enter)="changePassword($event)">
+                            <ion-input-password-toggle slot="end" showIcon="fas-eye" hideIcon="fas-eye-slash" />
+                        </ion-input>
+                    </ion-item>
+                    @if (errors.password2) {
+                        <p class="addon-evidyasignup-error">{{ errors.password2 }}</p>
+                    }
+                    @if (errors.general) {
+                        <core-alert-card type="danger" [message]="errors.general" />
+                    }
+
+                    <ion-button expand="block" class="ion-margin ion-text-wrap" (click)="changePassword($event)">
+                        {{ 'addon.evidyasignup.changepassword' | translate }}
+                    </ion-button>
+
+                    @if (request.canemail) {
+                        <ion-button expand="block" fill="clear" class="ion-text-wrap" (click)="sendCode($event, 'email')">
+                            {{ 'addon.evidyasignup.sendtoemail' | translate }}
+                        </ion-button>
+                    }
+                    <ion-button expand="block" fill="clear" class="ion-text-wrap" (click)="sendCode($event)">
+                        {{ 'addon.evidyasignup.resendcode' | translate }}
+                    </ion-button>
+                    <ion-button expand="block" fill="clear" class="ion-text-wrap" (click)="startAgain()">
+                        {{ 'addon.evidyasignup.otheraccount' | translate }}
+                    </ion-button>
+                }
+
+                @if (step === 'support' && support) {
+                    <p class="addon-evidyasignup-intro">{{ support.message }}</p>
+                    @if (support.whatsapp) {
+                        <ion-button expand="block" class="ion-margin ion-text-wrap" (click)="openSupport('whatsapp')">
+                            <ion-icon slot="start" name="fas-comment-dots" aria-hidden="true" />
+                            {{ 'addon.evidyasignup.whatsapp' | translate }}
+                        </ion-button>
+                    }
+                    @if (support.phone) {
+                        <ion-button expand="block" fill="outline" class="ion-margin ion-text-wrap" (click)="openSupport('phone')">
+                            <ion-icon slot="start" name="fas-phone" aria-hidden="true" />
+                            {{ 'addon.evidyasignup.call' | translate }}
+                        </ion-button>
+                    }
+                    @if (support.email) {
+                        <ion-button expand="block" fill="outline" class="ion-margin ion-text-wrap" (click)="openSupport('email')">
+                            <ion-icon slot="start" name="fas-envelope" aria-hidden="true" />
+                            {{ support.email }}
+                        </ion-button>
+                    }
+                    <ion-button expand="block" fill="clear" class="ion-text-wrap" (click)="startAgain()">
+                        {{ 'addon.evidyasignup.otheraccount' | translate }}
+                    </ion-button>
+                }
+            </form>
+        }
+    </core-loading>
+</ion-content>

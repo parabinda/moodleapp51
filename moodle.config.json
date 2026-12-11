@@ -77,6 +77,8 @@
         "high": 120
     },
     "customurlscheme": "evidya2mobile",
+    "displayqronsitescreen": false,
+    "displayqroncredentialscreen": false,
     "sites": [
             {
         "name": "EVidya",

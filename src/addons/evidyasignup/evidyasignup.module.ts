@@ -14,12 +14,20 @@
 import { NgModule } from '@angular/core';
 import { Routes } from '@angular/router';
 import { AppRoutingModule } from '@/app/app-routing.module';
-import { ADDON_EVIDYASIGNUP_PAGE_NAME, ADDON_EVIDYASIGNUP_PROFILE_PAGE_NAME } from './constants';
+import {
+    ADDON_EVIDYASIGNUP_FORGOT_PAGE_NAME,
+    ADDON_EVIDYASIGNUP_PAGE_NAME,
+    ADDON_EVIDYASIGNUP_PROFILE_PAGE_NAME,
+} from './constants';
 
 const routes: Routes = [
     {
         path: ADDON_EVIDYASIGNUP_PAGE_NAME,
         loadComponent: () => import('./pages/signup/signup'),
+    },
+    {
+        path: ADDON_EVIDYASIGNUP_FORGOT_PAGE_NAME,
+        loadComponent: () => import('./pages/forgot/forgot'),
     },
     {
         path: ADDON_EVIDYASIGNUP_PROFILE_PAGE_NAME,
