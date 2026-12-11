@@ -1,0 +1,301 @@
+// (C) Copyright 2015 Moodle Pty Ltd.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import { Injectable } from '@angular/core';
+import { makeSingleton, Translate } from '@singletons';
+import { CoreSitesFactory } from '@services/sites-factory';
+import { CoreSites } from '@services/sites';
+import { CoreNavigator } from '@services/navigator';
+import { CoreEvents } from '@static/events';
+import { CoreError } from '@classes/errors/error';
+import { ADDON_EVIDYASIGNUP_CODE_EVENT, ADDON_EVIDYASIGNUP_PROFILE_PAGE_NAME } from '../constants';
+
+/**
+ * A problem with one field (or "general"), from the site's auth_evidyaotp plugin.
+ */
+export type AddonEvidyaSignupFieldError = {
+    field: string;
+    message: string;
+};
+
+/**
+ * Result of auth_evidyaotp_get_settings.
+ */
+export type AddonEvidyaSignupSettings = {
+    enabled: boolean;
+    allownopush: boolean;
+    passwordrules: string;
+};
+
+/**
+ * Result of auth_evidyaotp_request_code.
+ */
+export type AddonEvidyaSignupCodeRequest = {
+    challengeid: string;
+    method: string; // push: a code was sent to this phone; none: no code needed.
+    expires: number;
+    errors: AddonEvidyaSignupFieldError[];
+};
+
+/**
+ * Fields of a new account.
+ */
+export type AddonEvidyaSignupAccount = {
+    firstname: string;
+    lastname: string;
+    mobile: string;
+    username: string;
+    password: string;
+    under18: boolean;
+    parentmobile: string;
+    email: string;
+};
+
+/**
+ * Data of the code event.
+ */
+export type AddonEvidyaSignupCodeEventData = {
+    challengeid: string;
+    code: string;
+};
+
+/**
+ * Signup in the app with a code sent by push (site plugin auth_evidyaotp), login with the mobile number, and the
+ * "add your mobile number" step for students who signed in with Google.
+ */
+@Injectable({ providedIn: 'root' })
+export class AddonEvidyaSignupService {
+
+    protected codes: Record<string, string> = {}; // Codes received by push, by challenge id.
+
+    /**
+     * Signup settings of a site, undefined if the site doesn't have the plugin.
+     *
+     * @param siteUrl Site URL.
+     * @returns Settings.
+     */
+    async getSettings(siteUrl: string): Promise<AddonEvidyaSignupSettings | undefined> {
+        try {
+            return await this.call<AddonEvidyaSignupSettings>(siteUrl, 'auth_evidyaotp_get_settings', {});
+        } catch {
+            return;
+        }
+    }
+
+    /**
+     * Ask the site for a code (sent to this phone by push when pushToken is given).
+     *
+     * @param siteUrl Site URL.
+     * @param pushToken Push token of this phone ('' if none).
+     * @returns Request result.
+     */
+    requestCode(siteUrl: string, pushToken: string): Promise<AddonEvidyaSignupCodeRequest> {
+        return this.call(siteUrl, 'auth_evidyaotp_request_code', { pushtoken: pushToken });
+    }
+
+    /**
+     * Check a user ID and get a free suggestion from the name.
+     *
+     * @param siteUrl Site URL.
+     * @param username User ID ('' for only a suggestion).
+     * @param firstname First name.
+     * @param lastname Last name.
+     * @returns Result.
+     */
+    checkUsername(
+        siteUrl: string,
+        username: string,
+        firstname: string,
+        lastname: string,
+    ): Promise<{ available: boolean; message: string; suggestion: string }> {
+        return this.call(siteUrl, 'auth_evidyaotp_check_username', { username, firstname, lastname });
+    }
+
+    /**
+     * Create the account.
+     *
+     * @param siteUrl Site URL.
+     * @param challengeId From requestCode.
+     * @param code Code from the push ('' when no code is needed).
+     * @param account Fields.
+     * @returns Result.
+     */
+    createAccount(
+        siteUrl: string,
+        challengeId: string,
+        code: string,
+        account: AddonEvidyaSignupAccount,
+    ): Promise<{ success: boolean; username: string; errors: AddonEvidyaSignupFieldError[] }> {
+        return this.call(siteUrl, 'auth_evidyaotp_create_account', { challengeid: challengeId, code, ...account });
+    }
+
+    /**
+     * The user ID to log in with: a mobile number is replaced by the user ID of its account.
+     *
+     * @param siteUrl Site URL.
+     * @param login What the user typed.
+     * @returns User ID.
+     */
+    async resolveLogin(siteUrl: string, login: string): Promise<string> {
+        if (!this.looksLikeMobile(login)) {
+            return login;
+        }
+        let result: { status: string; username: string };
+        try {
+            result = await this.call(siteUrl, 'auth_evidyaotp_find_login', { login });
+        } catch {
+            return login; // Site without the plugin: log in as typed.
+        }
+        switch (result.status) {
+            case 'one':
+            case 'notmobile':
+                return result.username;
+            case 'many':
+                throw new CoreError(Translate.instant('addon.evidyasignup.mobilemany'));
+            case 'none':
+                throw new CoreError(Translate.instant('addon.evidyasignup.mobilenone'));
+            default:
+                throw new CoreError(Translate.instant('addon.evidyasignup.toomany'));
+        }
+    }
+
+    /**
+     * Whether a text looks like an Indian mobile number (same rule as the site).
+     *
+     * @param text Text.
+     * @returns Whether it does.
+     */
+    looksLikeMobile(text: string): boolean {
+        const digits = text.trim().replace(/[\s\-().]/g, '').replace(/^(\+91|0091|91(?=\d{10}$)|0(?=\d{10}$))/, '');
+
+        return /^[6-9]\d{9}$/.test(digits);
+    }
+
+    /**
+     * A push with a signup code arrived (called by the push notifications service).
+     *
+     * @param challengeId Challenge id.
+     * @param code Code.
+     */
+    codeReceived(challengeId: string, code: string): void {
+        if (!challengeId || !code) {
+            return;
+        }
+        this.codes[challengeId] = code;
+        CoreEvents.trigger<AddonEvidyaSignupCodeEventData>(ADDON_EVIDYASIGNUP_CODE_EVENT, { challengeid: challengeId, code });
+    }
+
+    /**
+     * Wait for the code of a challenge to arrive by push.
+     *
+     * @param challengeId Challenge id.
+     * @param timeout Milliseconds to wait.
+     * @returns The code, undefined if it didn't arrive in time.
+     */
+    waitForCode(challengeId: string, timeout: number): Promise<string | undefined> {
+        if (this.codes[challengeId]) {
+            return Promise.resolve(this.codes[challengeId]);
+        }
+
+        return new Promise((resolve) => {
+            const observer = CoreEvents.on<AddonEvidyaSignupCodeEventData>(ADDON_EVIDYASIGNUP_CODE_EVENT, (data) => {
+                if (data.challengeid === challengeId) {
+                    clearTimeout(timer);
+                    observer.off();
+                    resolve(data.code);
+                }
+            });
+            const timer = setTimeout(() => {
+                observer.off();
+                resolve(undefined);
+            }, timeout);
+        });
+    }
+
+    /**
+     * Logged in: whether the student must add a mobile number (Google accounts).
+     *
+     * @returns Whether.
+     */
+    async mustCompleteProfile(): Promise<boolean> {
+        const site = CoreSites.getCurrentSite();
+        if (!site?.wsAvailable('auth_evidyaotp_get_profile_status')) {
+            return false;
+        }
+        try {
+            const result = await site.read<{ mustcomplete: boolean }>(
+                'auth_evidyaotp_get_profile_status',
+                {},
+                { getFromCache: false, saveToCache: false, emergencyCache: false },
+            );
+
+            return result.mustcomplete;
+        } catch {
+            return false;
+        }
+    }
+
+    /**
+     * Save the mobile number of the current user.
+     *
+     * @param mobile Mobile number.
+     * @param under18 Under 18.
+     * @param parentMobile Parent's mobile.
+     * @returns Result.
+     */
+    completeProfile(
+        mobile: string,
+        under18: boolean,
+        parentMobile: string,
+    ): Promise<{ success: boolean; errors: AddonEvidyaSignupFieldError[] }> {
+        return CoreSites.getRequiredCurrentSite().write('auth_evidyaotp_complete_profile', {
+            mobile,
+            under18,
+            parentmobile: parentMobile,
+        });
+    }
+
+    /**
+     * Open "add your mobile number" if needed.
+     *
+     * @returns Whether it was opened.
+     */
+    async checkProfile(): Promise<boolean> {
+        const path = `/${ADDON_EVIDYASIGNUP_PROFILE_PAGE_NAME}`;
+        if (CoreNavigator.isCurrent(path)) {
+            return true;
+        }
+        if (!await this.mustCompleteProfile()) {
+            return false;
+        }
+        await CoreNavigator.navigate(path, { reset: true });
+
+        return true;
+    }
+
+    /**
+     * Call a before-login service of the site.
+     *
+     * @param siteUrl Site URL.
+     * @param method Service name.
+     * @param params Parameters.
+     * @returns Result.
+     */
+    protected call<T>(siteUrl: string, method: string, params: Record<string, unknown>): Promise<T> {
+        return CoreSitesFactory.makeUnauthenticatedSite(siteUrl).callAjax<T>(method, params);
+    }
+
+}
+
+export const AddonEvidyaSignup = makeSingleton(AddonEvidyaSignupService);

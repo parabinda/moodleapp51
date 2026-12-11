@@ -387,6 +387,15 @@ export class CorePushNotificationsProvider {
     async onMessageReceived(notification: NotificationEventResponse): Promise<void> {
         const rawData: CorePushNotificationsNotificationBasicRawData = notification ? notification.additionalData : {};
 
+        // eVidya signup code (no site yet): hand it to the signup page, which fills it in. Never shown as a notification.
+        const signupData = rawData as Record<string, unknown>;
+        if (CoreUtils.isTrueOrOne(signupData?.evidyaotp)) {
+            const { AddonEvidyaSignup } = await import('@addons/evidyasignup/services/evidyasignup');
+            AddonEvidyaSignup.codeReceived(String(signupData.challengeid ?? ''), String(signupData.code ?? ''));
+
+            return;
+        }
+
         // Parse some fields and add some extra data.
         const data: CorePushNotificationsNotificationBasicData = Object.assign(rawData, {
             title: notification.title,

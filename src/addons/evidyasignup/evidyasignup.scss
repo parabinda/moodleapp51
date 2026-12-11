@@ -1,0 +1,17 @@
+:host {
+    .addon-evidyasignup-error {
+        color: var(--danger);
+        font-size: 0.875rem;
+        margin: 4px 16px 8px;
+    }
+
+    .addon-evidyasignup-help {
+        color: var(--subdued-text-color, var(--gray-500));
+        font-size: 0.8rem;
+        margin: 4px 16px 8px;
+    }
+
+    .addon-evidyasignup-intro {
+        margin: 16px;
+    }
+}

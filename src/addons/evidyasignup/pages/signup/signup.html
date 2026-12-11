@@ -1,0 +1,111 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button [text]="'core.back' | translate" />
+        </ion-buttons>
+        <ion-title>
+            <h1>{{ 'addon.evidyasignup.signuptitle' | translate }}</h1>
+        </ion-title>
+    </ion-toolbar>
+</ion-header>
+<ion-content class="limited-width">
+    <core-loading [hideUntil]="loaded">
+        @if (settings?.enabled) {
+            <form [formGroup]="form" (ngSubmit)="submit($event)" class="addon-evidyasignup-form">
+                <ion-item class="ion-text-wrap">
+                    <ion-input labelPlacement="stacked" formControlName="firstname" autocomplete="given-name"
+                        autocapitalize="words" enterkeyhint="next" [label]="'addon.evidyasignup.firstname' | translate"
+                        (ionBlur)="suggestUsername()" />
+                </ion-item>
+                @if (errors.firstname) {
+                    <p class="addon-evidyasignup-error">{{ errors.firstname }}</p>
+                }
+
+                <ion-item class="ion-text-wrap">
+                    <ion-input labelPlacement="stacked" formControlName="lastname" autocomplete="family-name"
+                        autocapitalize="words" enterkeyhint="next" [label]="'addon.evidyasignup.lastname' | translate"
+                        (ionBlur)="suggestUsername()" />
+                </ion-item>
+                @if (errors.lastname) {
+                    <p class="addon-evidyasignup-error">{{ errors.lastname }}</p>
+                }
+
+                <ion-item class="ion-text-wrap">
+                    <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="mobile" autocomplete="tel"
+                        maxlength="15" enterkeyhint="next" [label]="'addon.evidyasignup.mobile' | translate" />
+                </ion-item>
+                @if (errors.mobile) {
+                    <p class="addon-evidyasignup-error">{{ errors.mobile }}</p>
+                }
+
+                <ion-item class="ion-text-wrap">
+                    <ion-input labelPlacement="stacked" formControlName="username" autocapitalize="none" autocorrect="off"
+                        autocomplete="username" enterkeyhint="next" [label]="'addon.evidyasignup.username' | translate"
+                        [helperText]="'addon.evidyasignup.usernamehelp' | translate" (ionInput)="usernameTyped()" />
+                </ion-item>
+                @if (errors.username) {
+                    <p class="addon-evidyasignup-error">{{ errors.username }}</p>
+                }
+
+                <ion-item class="ion-text-wrap">
+                    <ion-input labelPlacement="stacked" type="password" formControlName="password" [clearOnEdit]="false"
+                        autocomplete="new-password" enterkeyhint="next" [label]="'addon.evidyasignup.password' | translate">
+                        <ion-input-password-toggle slot="end" showIcon="fas-eye" hideIcon="fas-eye-slash" />
+                    </ion-input>
+                </ion-item>
+                @if (settings?.passwordrules) {
+                    <p class="addon-evidyasignup-help">{{ settings?.passwordrules }}</p>
+                }
+                @if (errors.password) {
+                    <p class="addon-evidyasignup-error">{{ errors.password }}</p>
+                }
+
+                <ion-item class="ion-text-wrap" lines="none">
+                    <ion-checkbox formControlName="under18" labelPlacement="end" justify="start">
+                        {{ 'addon.evidyasignup.under18' | translate }}
+                    </ion-checkbox>
+                </ion-item>
+                @if (form.value.under18) {
+                    <ion-item class="ion-text-wrap">
+                        <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="parentmobile"
+                            maxlength="15" [label]="'addon.evidyasignup.parentmobile' | translate" />
+                    </ion-item>
+                    @if (errors.parentmobile) {
+                        <p class="addon-evidyasignup-error">{{ errors.parentmobile }}</p>
+                    }
+                }
+
+                <ion-item class="ion-text-wrap">
+                    <ion-input labelPlacement="stacked" type="email" inputmode="email" formControlName="email"
+                        autocomplete="email" autocapitalize="none" [label]="'addon.evidyasignup.email' | translate" />
+                </ion-item>
+                @if (errors.email) {
+                    <p class="addon-evidyasignup-error">{{ errors.email }}</p>
+                }
+
+                @if (needCode) {
+                    <ion-item class="ion-text-wrap">
+                        <ion-input labelPlacement="stacked" type="text" inputmode="numeric" formControlName="code" maxlength="6"
+                            autocomplete="one-time-code" [label]="'addon.evidyasignup.code' | translate" />
+                    </ion-item>
+                    @if (errors.code) {
+                        <p class="addon-evidyasignup-error">{{ errors.code }}</p>
+                    }
+                    <ion-button fill="clear" size="small" (click)="resendCode()">
+                        {{ 'addon.evidyasignup.resendcode' | translate }}
+                    </ion-button>
+                }
+
+                @if (errors.general) {
+                    <core-alert-card type="danger" [message]="errors.general" />
+                }
+
+                <ion-button expand="block" type="submit" class="ion-margin ion-text-wrap">
+                    {{ 'addon.evidyasignup.createaccount' | translate }}
+                </ion-button>
+            </form>
+        } @else {
+            <core-empty-box icon="fas-user-plus" [message]="'addon.evidyasignup.signupnotavailable' | translate" />
+        }
+    </core-loading>
+</ion-content>

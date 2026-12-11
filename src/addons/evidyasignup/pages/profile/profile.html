@@ -1,0 +1,41 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-title>
+            <h1>{{ 'addon.evidyasignup.addmobile' | translate }}</h1>
+        </ion-title>
+        <ion-buttons slot="end">
+            <ion-button fill="clear" (click)="logout()" [ariaLabel]="'core.mainmenu.logout' | translate">
+                <ion-icon name="fas-right-from-bracket" slot="icon-only" aria-hidden="true" />
+            </ion-button>
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+<ion-content class="limited-width">
+    <p class="addon-evidyasignup-intro">{{ 'addon.evidyasignup.addmobileintro' | translate }}</p>
+    <form [formGroup]="form" (ngSubmit)="submit($event)">
+        <ion-item class="ion-text-wrap">
+            <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="mobile" autocomplete="tel"
+                maxlength="15" [label]="'addon.evidyasignup.mobile' | translate" />
+        </ion-item>
+        @if (errors.mobile) {
+            <p class="addon-evidyasignup-error">{{ errors.mobile }}</p>
+        }
+        <ion-item class="ion-text-wrap" lines="none">
+            <ion-checkbox formControlName="under18" labelPlacement="end" justify="start">
+                {{ 'addon.evidyasignup.under18' | translate }}
+            </ion-checkbox>
+        </ion-item>
+        @if (form.value.under18) {
+            <ion-item class="ion-text-wrap">
+                <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="parentmobile" maxlength="15"
+                    [label]="'addon.evidyasignup.parentmobile' | translate" />
+            </ion-item>
+            @if (errors.parentmobile) {
+                <p class="addon-evidyasignup-error">{{ errors.parentmobile }}</p>
+            }
+        }
+        <ion-button expand="block" type="submit" class="ion-margin ion-text-wrap">
+            {{ 'core.continue' | translate }}
+        </ion-button>
+    </form>
+</ion-content>

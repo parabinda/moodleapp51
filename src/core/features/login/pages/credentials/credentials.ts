@@ -46,6 +46,8 @@ import { CoreLoginMethodsComponent } from '../../components/login-methods/login-
 import { CoreLoginExceededAttemptsComponent } from '../../components/exceeded-attempts/exceeded-attempts';
 import { CoreSiteLogoComponent } from '../../../../components/site-logo/site-logo';
 import { CoreSharedModule } from '@/core/shared.module';
+import { AddonEvidyaSignup } from '@addons/evidyasignup/services/evidyasignup';
+import { ADDON_EVIDYASIGNUP_PAGE_NAME } from '@addons/evidyasignup/constants';
 
 /**
  * Page to enter the user credentials.
@@ -69,6 +71,7 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
     site!: CoreUnauthenticatedSite;
     authInstructions?: string;
     canSignup?: boolean;
+    evidyaSignup = false; // The site has eVidya app signup (auth_evidyaotp): own signup page, login with mobile.
     pageLoaded = false;
     isBrowserSSO = false;
     showForgottenPassword = true;
@@ -224,6 +227,8 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
         }
 
         this.canSignup = this.siteConfig.registerauth == 'email' && !this.site.isFeatureDisabled(EMAIL_SIGNUP_FEATURE_NAME);
+        const evidyaSettings = await AddonEvidyaSignup.getSettings(this.site.getURL());
+        this.evidyaSignup = !!evidyaSettings?.enabled;
         this.showForgottenPassword = !this.site.isFeatureDisabled(FORGOTTEN_PASSWORD_FEATURE_NAME);
         this.exceededAttemptsHTML = CoreLoginHelper.buildExceededAttemptsHTML(
             !!this.supportConfig?.canContactSupport(),
@@ -231,6 +236,10 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
         );
         this.authInstructions = this.siteConfig.authinstructions ||
             (this.canSignup ? Translate.instant('core.login.loginsteps') : '');
+        if (this.evidyaSignup) {
+            this.canSignup = true;
+            this.authInstructions = Translate.instant('addon.evidyasignup.firsttimeintro');
+        }
 
         if (!this.eventThrown && !this.viewLeft) {
             this.eventThrown = true;
@@ -299,7 +308,9 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
 
         // Start the authentication process.
         try {
-            const data = await CoreSites.getUserToken(siteUrl, username, password);
+            // eVidya: a mobile number is replaced by the user ID of its account.
+            const loginName = await AddonEvidyaSignup.resolveLogin(siteUrl, username);
+            const data = await CoreSites.getUserToken(siteUrl, loginName, password);
 
             await CoreSites.newSite(data.siteUrl, data.token, data.privateToken);
 
@@ -356,6 +367,11 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
      * Open email signup page.
      */
     openEmailSignup(): void {
+        if (this.evidyaSignup) {
+            CoreNavigator.navigate(`/${ADDON_EVIDYASIGNUP_PAGE_NAME}`, { params: { siteUrl: this.site.getURL() } });
+
+            return;
+        }
         CoreNavigator.navigate('/login/emailsignup', { params: { siteUrl: this.site.getURL() } });
     }
 
