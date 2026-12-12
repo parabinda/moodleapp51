@@ -40,8 +40,6 @@ export default class AddonEvidyaSignupProfilePage {
     constructor() {
         this.form = this.fb.group({
             mobile: [''],
-            under18: [false],
-            parentmobile: [''],
         });
     }
 
@@ -61,8 +59,8 @@ export default class AddonEvidyaSignupProfilePage {
         try {
             const result = await AddonEvidyaSignup.completeProfile(
                 (values.mobile || '').trim(),
-                !!values.under18,
-                values.under18 ? (values.parentmobile || '').trim() : '',
+                false,
+                '',
             );
             if (!result.success) {
                 result.errors.forEach((error) => {

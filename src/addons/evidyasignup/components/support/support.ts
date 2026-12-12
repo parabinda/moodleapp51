@@ -28,6 +28,19 @@ import { AddonEvidyaSignup, AddonEvidyaSignupSupport } from '../../services/evid
 export class AddonEvidyaSignupSupportComponent {
 
     @Input() support?: AddonEvidyaSignupSupport;
+    @Input() termsUrl?: string;
+    @Input() privacyUrl?: string;
+
+    /**
+     * Open the Terms or the Privacy Policy page.
+     *
+     * @param url Address.
+     * @param event Click event.
+     */
+    openPolicy(url: string | undefined, event: Event): void {
+        event.preventDefault();
+        AddonEvidyaSignup.openPolicy(url);
+    }
 
     /**
      * Open WhatsApp, the phone or the mail app.

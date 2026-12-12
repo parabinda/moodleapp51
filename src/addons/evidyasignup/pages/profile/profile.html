@@ -20,20 +20,6 @@
         @if (errors.mobile) {
             <p class="addon-evidyasignup-error">{{ errors.mobile }}</p>
         }
-        <ion-item class="ion-text-wrap" lines="none">
-            <ion-checkbox formControlName="under18" labelPlacement="end" justify="start">
-                {{ 'addon.evidyasignup.under18' | translate }}
-            </ion-checkbox>
-        </ion-item>
-        @if (form.value.under18) {
-            <ion-item class="ion-text-wrap">
-                <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="parentmobile" maxlength="15"
-                    [label]="'addon.evidyasignup.parentmobile' | translate" />
-            </ion-item>
-            @if (errors.parentmobile) {
-                <p class="addon-evidyasignup-error">{{ errors.parentmobile }}</p>
-            }
-        }
         <ion-button expand="block" type="submit" class="ion-margin ion-text-wrap">
             {{ 'core.continue' | translate }}
         </ion-button>

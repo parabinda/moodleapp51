@@ -1,6 +1,13 @@
 :host {
     display: block;
 
+    .addon-evidyasignup-agree {
+        text-align: center;
+        font-size: 0.8rem;
+        margin: 16px 16px 0;
+        color: var(--subdued-text-color, var(--gray-500));
+    }
+
     .addon-evidyasignup-support {
         text-align: center;
         margin: 24px 16px 8px;

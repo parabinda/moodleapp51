@@ -85,21 +85,6 @@
                         <p class="addon-evidyasignup-error">{{ errors.password }}</p>
                     }
 
-                    <ion-item class="ion-text-wrap" lines="none">
-                        <ion-checkbox formControlName="under18" labelPlacement="end" justify="start">
-                            {{ 'addon.evidyasignup.under18' | translate }}
-                        </ion-checkbox>
-                    </ion-item>
-                    @if (form.value.under18) {
-                        <ion-item class="ion-text-wrap">
-                            <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="parentmobile"
-                                maxlength="15" [label]="'addon.evidyasignup.parentmobile' | translate" />
-                        </ion-item>
-                        @if (errors.parentmobile) {
-                            <p class="addon-evidyasignup-error">{{ errors.parentmobile }}</p>
-                        }
-                    }
-
                     <ion-item class="ion-text-wrap">
                         <ion-input labelPlacement="stacked" type="email" inputmode="email" formControlName="email"
                             autocomplete="email" autocapitalize="none" [label]="'addon.evidyasignup.email' | translate" />
@@ -111,6 +96,18 @@
 
                 @if (errors.general) {
                     <core-alert-card type="danger" [message]="errors.general" />
+                }
+
+                @if (showRest) {
+                    <ion-item class="ion-text-wrap" lines="none">
+                        <ion-checkbox slot="start" formControlName="terms" [attr.aria-label]="'addon.evidyasignup.agreeheader' | translate" />
+                        <ion-label class="ion-text-wrap">
+                            {{ 'addon.evidyasignup.agreeprefix' | translate }}
+                            <a href="#" (click)="openPolicy('terms', $event)">{{ 'addon.evidyasignup.termsandconditions' | translate }}</a>
+                            {{ 'addon.evidyasignup.andthe' | translate }}
+                            <a href="#" (click)="openPolicy('privacy', $event)">{{ 'addon.evidyasignup.privacypolicy' | translate }}</a>
+                        </ion-label>
+                    </ion-item>
                 }
 
                 @if (showRest) {

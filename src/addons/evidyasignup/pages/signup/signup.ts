@@ -73,8 +73,7 @@ export default class AddonEvidyaSignupPage implements OnInit, OnDestroy {
             code: [''],
             username: [''],
             password: [''],
-            under18: [false],
-            parentmobile: [''],
+            terms: [false],
             email: [''],
         });
     }
@@ -228,6 +227,18 @@ export default class AddonEvidyaSignupPage implements OnInit, OnDestroy {
     }
 
     /**
+     * Open the Terms or the Privacy Policy page (the link in the tick box text).
+     *
+     * @param which Which page.
+     * @param event Click event.
+     */
+    openPolicy(which: 'terms' | 'privacy', event: Event): void {
+        event.preventDefault();
+        event.stopPropagation();
+        AddonEvidyaSignup.openPolicy(which === 'terms' ? this.settings?.termsurl : this.settings?.privacyurl);
+    }
+
+    /**
      * Join: create the account, then log in.
      *
      * @param event Submit event.
@@ -248,14 +259,24 @@ export default class AddonEvidyaSignupPage implements OnInit, OnDestroy {
         this.errors = {};
 
         const values = this.form.value;
+        if (this.settings?.requireterms !== false && !values.terms) {
+            await CoreAlerts.show({
+                header: Translate.instant('addon.evidyasignup.agreeheader'),
+                message: Translate.instant('addon.evidyasignup.agreerequired'),
+            });
+
+            return;
+        }
+
         const account: AddonEvidyaSignupAccount = {
             firstname: (values.firstname || '').trim(),
             lastname: (values.lastname || '').trim(),
             mobile: (values.mobile || '').trim(),
             username: (values.username || '').trim().toLowerCase(),
             password: values.password || '',
-            under18: !!values.under18,
-            parentmobile: values.under18 ? (values.parentmobile || '').trim() : '',
+            under18: false,
+            parentmobile: '',
+            acceptterms: !!values.terms,
             email: (values.email || '').trim(),
         };
 

@@ -46,6 +46,9 @@ export type AddonEvidyaSignupSettings = {
     passwordrules: string;
     support: AddonEvidyaSignupSupport;
     googleclientid?: string;
+    requireterms?: boolean;
+    termsurl?: string;
+    privacyurl?: string;
 };
 
 /**
@@ -94,6 +97,7 @@ export type AddonEvidyaSignupAccount = {
     under18: boolean;
     parentmobile: string;
     email: string;
+    acceptterms: boolean;
 };
 
 /**
@@ -420,6 +424,17 @@ export class AddonEvidyaSignupService {
             return 'cancelled';
         } finally {
             modal.dismiss();
+        }
+    }
+
+    /**
+     * Open the Terms and Conditions or the Privacy Policy page.
+     *
+     * @param url Address of the page.
+     */
+    openPolicy(url?: string): void {
+        if (url) {
+            CoreOpener.openInBrowser(url, { showBrowserWarning: false });
         }
     }
 
