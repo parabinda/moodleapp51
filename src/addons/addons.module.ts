@@ -23,6 +23,7 @@ import { AddonCourseCompletionModule } from './coursecompletion/coursecompletion
 import { AddonEnrolModule } from './enrol/enrol.module';
 import { AddonEvidyaClassModule } from './evidyaclass/evidyaclass.module';
 import { AddonEvidyaSignupModule } from './evidyasignup/evidyasignup.module';
+import { AddonEvidyaSupportModule } from './evidyasupport/evidyasupport.module';
 import { AddonFilterModule } from './filter/filter.module';
 import { AddonMessageOutputModule } from './messageoutput/messageoutput.module';
 import { AddonMessagesModule } from './messages/messages.module';
@@ -48,6 +49,7 @@ import { AddonUserProfileFieldModule } from './userprofilefield/userprofilefield
         AddonEnrolModule,
         AddonEvidyaClassModule,
         AddonEvidyaSignupModule,
+        AddonEvidyaSupportModule,
         AddonFilterModule,
         AddonMessageOutputModule,
         AddonMessagesModule,

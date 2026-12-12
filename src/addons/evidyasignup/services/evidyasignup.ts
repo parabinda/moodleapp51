@@ -49,6 +49,7 @@ export type AddonEvidyaSignupSettings = {
     requireterms?: boolean;
     termsurl?: string;
     privacyurl?: string;
+    refundurl?: string;
 };
 
 /**

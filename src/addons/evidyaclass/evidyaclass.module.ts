@@ -40,14 +40,21 @@ const routes: Routes = [
 
             // Each time the main menu opens (login, app start), send a student without a class to the picker.
             // A Google student without a mobile number adds it first (auth_evidyaotp), then picks the class.
-            CoreEvents.on(CoreEvents.MAIN_HOME_LOADED, async () => {
-                const { AddonEvidyaSignup } = await import('@addons/evidyasignup/services/evidyasignup');
-                if (await AddonEvidyaSignup.checkProfile()) {
-                    return;
+            const check = async (): Promise<void> => {
+                try {
+                    const { AddonEvidyaSignup } = await import('@addons/evidyasignup/services/evidyasignup');
+                    if (await AddonEvidyaSignup.checkProfile()) {
+                        return;
+                    }
+                    const { AddonEvidyaClass } = await import('./services/evidyaclass');
+                    await AddonEvidyaClass.checkMustSelect();
+                } catch {
+                    // Never block the app because of this check.
                 }
-                const { AddonEvidyaClass } = await import('./services/evidyaclass');
-                await AddonEvidyaClass.checkMustSelect();
-            });
+            };
+            CoreEvents.on(CoreEvents.MAIN_HOME_LOADED, check);
+            // Also right after a login (a new student registering in the app): the home page may load before the site is ready.
+            CoreEvents.on(CoreEvents.LOGIN, () => setTimeout(check, 1500));
         }),
     ],
 })

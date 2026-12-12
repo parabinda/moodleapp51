@@ -1,0 +1,71 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button [text]="'core.back' | translate" />
+        </ion-buttons>
+        <ion-title>
+            <h1>{{ 'addon.evidyasignup.supporttitle' | translate }}</h1>
+        </ion-title>
+        <ion-buttons slot="end">
+            <core-user-menu-button />
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+<ion-content class="limited-width">
+    <core-loading [hideUntil]="loaded">
+        @if (support) {
+            <ion-list>
+                <ion-list-header>
+                    <ion-label>{{ 'addon.evidyasignup.contactsupport' | translate }}</ion-label>
+                </ion-list-header>
+                <ion-item class="ion-text-wrap" lines="none">
+                    <ion-label>{{ support.message }}</ion-label>
+                </ion-item>
+                @if (support.whatsapp) {
+                    <ion-item button [detail]="true" (click)="contact('whatsapp')">
+                        <ion-icon name="fas-comment-dots" slot="start" aria-hidden="true" />
+                        <ion-label>{{ 'addon.evidyasignup.whatsapp' | translate }}</ion-label>
+                    </ion-item>
+                }
+                @if (support.phone) {
+                    <ion-item button [detail]="true" (click)="contact('phone')">
+                        <ion-icon name="fas-phone" slot="start" aria-hidden="true" />
+                        <ion-label>{{ 'addon.evidyasignup.call' | translate }}</ion-label>
+                    </ion-item>
+                }
+                @if (support.email) {
+                    <ion-item button [detail]="true" (click)="contact('email')">
+                        <ion-icon name="fas-envelope" slot="start" aria-hidden="true" />
+                        <ion-label>{{ support.email }}</ion-label>
+                    </ion-item>
+                }
+            </ion-list>
+        }
+
+        @if (settings?.termsurl || settings?.privacyurl || settings?.refundurl) {
+            <ion-list>
+                <ion-list-header>
+                    <ion-label>{{ 'addon.evidyasignup.policies' | translate }}</ion-label>
+                </ion-list-header>
+                @if (settings?.termsurl) {
+                    <ion-item button [detail]="true" (click)="openPolicy(settings?.termsurl)">
+                        <ion-icon name="fas-file-contract" slot="start" aria-hidden="true" />
+                        <ion-label>{{ 'addon.evidyasignup.termsandconditions' | translate }}</ion-label>
+                    </ion-item>
+                }
+                @if (settings?.privacyurl) {
+                    <ion-item button [detail]="true" (click)="openPolicy(settings?.privacyurl)">
+                        <ion-icon name="fas-shield-halved" slot="start" aria-hidden="true" />
+                        <ion-label>{{ 'addon.evidyasignup.privacypolicy' | translate }}</ion-label>
+                    </ion-item>
+                }
+                @if (settings?.refundurl) {
+                    <ion-item button [detail]="true" (click)="openPolicy(settings?.refundurl)">
+                        <ion-icon name="fas-rotate-left" slot="start" aria-hidden="true" />
+                        <ion-label>{{ 'addon.evidyasignup.refundpolicy' | translate }}</ion-label>
+                    </ion-item>
+                }
+            </ion-list>
+        }
+    </core-loading>
+</ion-content>
