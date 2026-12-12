@@ -18,6 +18,8 @@ import { CoreLoginHelper } from '@features/login/services/login-helper';
 import { CoreSharedModule } from '@/core/shared.module';
 import { CoreRedirectPayload } from '@services/navigator';
 import { CoreAlerts } from '@services/overlays/alerts';
+import { CoreUrl } from '@static/url';
+import { AddonEvidyaSignup } from '@addons/evidyasignup/services/evidyasignup';
 
 @Component({
     selector: 'core-identity-provider',
@@ -37,6 +39,15 @@ export class CoreLoginIdentityProviderComponent {
      * The button has been clicked.
      */
     async openOAuth(): Promise<void> {
+        // Google: sign in on the phone itself when possible (no browser to come back from).
+        if (this.siteUrl && /google/i.test(`${this.provider.name} ${this.provider.iconurl}`)) {
+            const oauthId = Number(CoreUrl.extractUrlParams(this.provider.url || '').id) || undefined;
+            const done = await AddonEvidyaSignup.googleSignIn(this.siteUrl, oauthId);
+            if (done !== 'unavailable') {
+                return;
+            }
+        }
+
         const result = await CoreLoginHelper.openBrowserForOAuthLogin(
             this.siteUrl,
             this.provider,

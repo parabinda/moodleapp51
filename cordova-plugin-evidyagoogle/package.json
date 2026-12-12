@@ -1,0 +1,7 @@
+{
+  "name": "cordova-plugin-evidyagoogle",
+  "version": "1.0.0",
+  "description": "Sign in with Google on the phone (Android Credential Manager); returns the Google ID token",
+  "cordova": { "id": "cordova-plugin-evidyagoogle", "platforms": ["android"] },
+  "license": "MIT"
+}

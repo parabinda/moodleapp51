@@ -22,6 +22,19 @@ jobs:
           echo "GOOGLE_SERVICES_JSON secret not set: building with the placeholder (no push notifications)"
         fi
     
+    - name: Debug signing key (so Google sign-in recognises the test APKs)
+      # Every runner makes a new random debug key, which Google would not know. The fixed key is the repository secret EVIDYA_DEBUG_KEYSTORE_B64 (repo is public).
+      env:
+        KS: ${{ secrets.EVIDYA_DEBUG_KEYSTORE_B64 }}
+      run: |
+        if [ -n "$KS" ]; then
+          mkdir -p ~/.android
+          printf "%s" "$KS" | base64 -d > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android 2>/dev/null | grep -i "fingerprint" | sed "s/.*/Signing key loaded (&)/" | cut -c1-40
+        else
+          echo "EVIDYA_DEBUG_KEYSTORE_B64 not set: Google sign-in will not work in this build"
+        fi
+
     - uses: actions/setup-node@v4
       with:
         node-version: '22'

@@ -17,6 +17,9 @@ import { makeSingleton, Translate } from '@singletons';
 import { CoreSitesFactory } from '@services/sites-factory';
 import { CoreSites } from '@services/sites';
 import { CoreNavigator } from '@services/navigator';
+import { CorePlatform } from '@services/platform';
+import { CoreLoadings } from '@services/overlays/loadings';
+import { CoreAlerts } from '@services/overlays/alerts';
 import { CoreEvents } from '@static/events';
 import { CoreError } from '@classes/errors/error';
 import {
@@ -41,6 +44,7 @@ export type AddonEvidyaSignupSettings = {
     allownopush: boolean;
     passwordrules: string;
     support: AddonEvidyaSignupSupport;
+    googleclientid?: string;
 };
 
 /**
@@ -371,6 +375,54 @@ export class AddonEvidyaSignupService {
     }
 
     /**
+     * Sign in with Google on the phone itself (no browser): the phone gives a Google ID token, the site turns it into a login.
+     *
+     * @param siteUrl Site URL.
+     * @param oauthId Id of the site's Google login service (recorded with the site).
+     * @returns done: logged in; cancelled: stop; unavailable: use the browser way instead.
+     */
+    async googleSignIn(siteUrl: string, oauthId?: number): Promise<'done' | 'cancelled' | 'unavailable'> {
+        const plugin = (window as unknown as { cordova?: { plugins?: { EvidyaGoogle?: AddonEvidyaSignupGooglePlugin } } })
+            .cordova?.plugins?.EvidyaGoogle;
+        if (!plugin || !CorePlatform.isAndroid()) {
+            return 'unavailable';
+        }
+        const settings = await this.getSettings(siteUrl);
+        if (!settings?.enabled || !settings.googleclientid) {
+            return 'unavailable';
+        }
+
+        let idToken: string;
+        try {
+            idToken = await new Promise<string>((resolve, reject) => plugin.signIn(settings.googleclientid || '', resolve, reject));
+        } catch (error) {
+            return (error as { code?: string })?.code === 'cancelled' ? 'cancelled' : 'unavailable';
+        }
+
+        const modal = await CoreLoadings.show();
+        try {
+            const result = await this.call<AddonEvidyaSignupGoogleLogin>(siteUrl, 'auth_evidyaotp_google_login', { idtoken: idToken });
+            if (!result.success) {
+                modal.dismiss();
+                await CoreAlerts.showError(result.message);
+
+                return 'cancelled';
+            }
+
+            await CoreSites.newSite(siteUrl, result.token, result.privatetoken || undefined, true, oauthId);
+            await CoreNavigator.navigateToSiteHome();
+
+            return 'done';
+        } catch (error) {
+            CoreAlerts.showError(error, { default: Translate.instant('addon.evidyasignup.googlefailed') });
+
+            return 'cancelled';
+        } finally {
+            modal.dismiss();
+        }
+    }
+
+    /**
      * Call a before-login service of the site.
      *
      * @param siteUrl Site URL.
@@ -385,3 +437,21 @@ export class AddonEvidyaSignupService {
 }
 
 export const AddonEvidyaSignup = makeSingleton(AddonEvidyaSignupService);
+
+/**
+ * The phone's Google sign-in plugin (cordova-plugin-evidyagoogle).
+ */
+type AddonEvidyaSignupGooglePlugin = {
+    signIn(clientId: string, success: (idToken: string) => void, error: (error: { code?: string; message?: string }) => void): void;
+};
+
+/**
+ * Result of auth_evidyaotp_google_login.
+ */
+type AddonEvidyaSignupGoogleLogin = {
+    success: boolean;
+    token: string;
+    privatetoken: string;
+    created: boolean;
+    message: string;
+};

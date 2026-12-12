@@ -154,6 +154,7 @@
         "angular-eslint": "^20.3.0",
         "circular-dependency-plugin": "^5.2.2",
         "concurrently": "^9.2.1",
+        "cordova-plugin-evidyagoogle": "file:cordova-plugin-evidyagoogle",
         "cordova-plugin-moodleapp": "file:cordova-plugin-moodleapp",
         "cross-env": "^10.0.0",
         "es-check": "^9.5.4",
@@ -228,6 +229,7 @@
             "cordova-plugin-local-notification": {
                 "ANDROID_SUPPORT_V4_VERSION": "26.+"
             },
+            "cordova-plugin-evidyagoogle": {},
             "cordova-plugin-moodleapp": {},
             "cordova-plugin-network-information": {},
             "cordova-plugin-prevent-override": {},
