@@ -66,6 +66,18 @@ jobs:
         npm run prod --prefix cordova-plugin-moodleapp
         NODE_ENV=production ionic cordova build android --debug --prod
     
+    - name: Sign with the fixed debug key
+      # The build does not pick up ~/.android/debug.keystore on its own (it signed with a random key), so sign the APK explicitly.
+      run: |
+        if [ -s ~/.android/debug.keystore ]; then
+          APK=platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          APKSIGNER=$(ls -d $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          $APKSIGNER sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android "$APK"
+          $APKSIGNER verify --print-certs "$APK" | grep "SHA-1"
+        else
+          echo "No fixed debug key: APK keeps the random one (Google sign-in will not work)"
+        fi
+
     - name: Upload Debug APK
       uses: actions/upload-artifact@v4
       with:
