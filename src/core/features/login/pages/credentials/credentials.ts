@@ -73,9 +73,7 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
     site!: CoreUnauthenticatedSite;
     authInstructions?: string;
     canSignup?: boolean;
-    support?: AddonEvidyaSignupSupport;
-    termsUrl?: string;
-    privacyUrl?: string; // eVidya support contact, shown at the bottom.
+    support?: AddonEvidyaSignupSupport; // eVidya support contact, shown at the bottom.
     evidyaSignup = false; // The site has eVidya app signup (auth_evidyaotp): own signup page, login with mobile.
     protected emailSignupToo = false; // Moodle's email signup is on too: offered from the eVidya signup page.
     pageLoaded = false;
@@ -240,8 +238,6 @@ export default class CoreLoginCredentialsPage implements OnInit, OnDestroy {
         const evidyaSettings = await AddonEvidyaSignup.getSettings(this.site.getURL());
         this.evidyaSignup = !!evidyaSettings?.enabled;
         this.support = evidyaSettings?.support;
-        this.termsUrl = evidyaSettings?.requireterms === false ? undefined : evidyaSettings?.termsurl;
-        this.privacyUrl = evidyaSettings?.requireterms === false ? undefined : evidyaSettings?.privacyurl;
         this.showForgottenPassword = !this.site.isFeatureDisabled(FORGOTTEN_PASSWORD_FEATURE_NAME);
         this.exceededAttemptsHTML = CoreLoginHelper.buildExceededAttemptsHTML(
             !!this.supportConfig?.canContactSupport(),
