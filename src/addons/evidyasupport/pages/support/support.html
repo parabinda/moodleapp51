@@ -41,31 +41,5 @@
                 }
             </ion-list>
         }
-
-        @if (settings?.termsurl || settings?.privacyurl || settings?.refundurl) {
-            <ion-list>
-                <ion-list-header>
-                    <ion-label>{{ 'addon.evidyasignup.policies' | translate }}</ion-label>
-                </ion-list-header>
-                @if (settings?.termsurl) {
-                    <ion-item button [detail]="true" (click)="openPolicy(settings?.termsurl)">
-                        <ion-icon name="fas-file-contract" slot="start" aria-hidden="true" />
-                        <ion-label>{{ 'addon.evidyasignup.termsandconditions' | translate }}</ion-label>
-                    </ion-item>
-                }
-                @if (settings?.privacyurl) {
-                    <ion-item button [detail]="true" (click)="openPolicy(settings?.privacyurl)">
-                        <ion-icon name="fas-shield-halved" slot="start" aria-hidden="true" />
-                        <ion-label>{{ 'addon.evidyasignup.privacypolicy' | translate }}</ion-label>
-                    </ion-item>
-                }
-                @if (settings?.refundurl) {
-                    <ion-item button [detail]="true" (click)="openPolicy(settings?.refundurl)">
-                        <ion-icon name="fas-rotate-left" slot="start" aria-hidden="true" />
-                        <ion-label>{{ 'addon.evidyasignup.refundpolicy' | translate }}</ion-label>
-                    </ion-item>
-                }
-            </ion-list>
-        }
     </core-loading>
 </ion-content>

@@ -15,6 +15,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CoreSharedModule } from '@/core/shared.module';
 import { CoreSites } from '@services/sites';
+import { CoreMainMenuUserButtonComponent } from '@features/mainmenu/components/user-menu-button/user-menu-button';
 import {
     AddonEvidyaSignup,
     AddonEvidyaSignupSettings,
@@ -27,7 +28,7 @@ import {
 @Component({
     selector: 'page-addon-evidyasupport',
     templateUrl: 'support.html',
-    imports: [CoreSharedModule],
+    imports: [CoreSharedModule, CoreMainMenuUserButtonComponent],
 })
 export default class AddonEvidyaSupportPage implements OnInit {
 
@@ -56,15 +57,6 @@ export default class AddonEvidyaSupportPage implements OnInit {
         if (this.support) {
             AddonEvidyaSignup.contactSupport(how, this.support);
         }
-    }
-
-    /**
-     * Open one of the policy pages.
-     *
-     * @param url Address of the page.
-     */
-    openPolicy(url?: string): void {
-        AddonEvidyaSignup.openPolicy(url);
     }
 
 }
