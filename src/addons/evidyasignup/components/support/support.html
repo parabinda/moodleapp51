@@ -1,0 +1,26 @@
+@if (support && (support.whatsapp || support.phone || support.email)) {
+    <div class="addon-evidyasignup-support">
+        <h3>{{ "addon.evidyasignup.needhelp" | translate }}</h3>
+        <p>{{ support.message }}</p>
+        <div class="addon-evidyasignup-support-buttons">
+            @if (support.whatsapp) {
+                <ion-button fill="outline" size="small" (click)="contact('whatsapp')">
+                    <ion-icon slot="start" name="fas-comment-dots" aria-hidden="true" />
+                    {{ "addon.evidyasignup.whatsappshort" | translate }}
+                </ion-button>
+            }
+            @if (support.phone) {
+                <ion-button fill="outline" size="small" (click)="contact('phone')">
+                    <ion-icon slot="start" name="fas-phone" aria-hidden="true" />
+                    {{ "addon.evidyasignup.callshort" | translate }}
+                </ion-button>
+            }
+            @if (support.email) {
+                <ion-button fill="outline" size="small" (click)="contact('email')">
+                    <ion-icon slot="start" name="fas-envelope" aria-hidden="true" />
+                    {{ "addon.evidyasignup.emailshort" | translate }}
+                </ion-button>
+            }
+        </div>
+    </div>
+}

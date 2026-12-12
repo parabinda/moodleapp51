@@ -193,7 +193,11 @@ export default class CoreLoginReconnectPage implements OnInit, OnDestroy {
     /**
      * Show help modal.
      */
-    showHelp(): void {
+    async showHelp(): Promise<void> {
+        if (await AddonEvidyaSignup.showSupportHelp(this.site.getURL())) {
+            return;
+        }
+
         CoreUserSupport.showHelp(
             Translate.instant('core.login.reconnecthelp'),
             Translate.instant('core.login.reconnectsupportsubject'),

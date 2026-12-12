@@ -1,0 +1,29 @@
+:host {
+    display: block;
+
+    .addon-evidyasignup-support {
+        text-align: center;
+        margin: 24px 16px 8px;
+        padding-top: 16px;
+        border-top: 1px solid var(--stroke, var(--gray-300));
+
+        h3 {
+            margin: 0 0 4px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        p {
+            margin: 0 0 8px;
+            font-size: 0.875rem;
+            color: var(--subdued-text-color, var(--gray-500));
+        }
+    }
+
+    .addon-evidyasignup-support-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+    }
+}

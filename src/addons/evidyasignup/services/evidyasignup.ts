@@ -20,6 +20,7 @@ import { CoreNavigator } from '@services/navigator';
 import { CorePlatform } from '@services/platform';
 import { CoreLoadings } from '@services/overlays/loadings';
 import { CoreAlerts } from '@services/overlays/alerts';
+import { CoreOpener } from '@static/opener';
 import { CoreEvents } from '@static/events';
 import { CoreError } from '@classes/errors/error';
 import {
@@ -420,6 +421,54 @@ export class AddonEvidyaSignupService {
         } finally {
             modal.dismiss();
         }
+    }
+
+    /**
+     * Open WhatsApp, the phone or the mail app to reach support.
+     *
+     * @param how Which one.
+     * @param support The support contact.
+     */
+    contactSupport(how: 'whatsapp' | 'phone' | 'email', support: AddonEvidyaSignupSupport): void {
+        const urls = {
+            whatsapp: `https://wa.me/${support.whatsapp}`,
+            phone: `tel:+${support.phone}`,
+            email: `mailto:${support.email}`,
+        };
+        CoreOpener.openInBrowser(urls[how], { showBrowserWarning: false });
+    }
+
+    /**
+     * The help modal of the login pages: how to reach support (instead of Moodle's generic text).
+     *
+     * @param siteUrl Site URL.
+     * @returns Whether it was shown (false: no support contact on the site, use Moodle's help).
+     */
+    async showSupportHelp(siteUrl: string): Promise<boolean> {
+        const support = (await this.getSettings(siteUrl))?.support;
+        if (!support || !(support.whatsapp || support.phone || support.email)) {
+            return false;
+        }
+
+        const buttons: { text: string; handler?: () => void; role?: string }[] = [];
+        if (support.whatsapp) {
+            buttons.push({ text: Translate.instant('addon.evidyasignup.whatsappshort'), handler: () => this.contactSupport('whatsapp', support) });
+        }
+        if (support.phone) {
+            buttons.push({ text: Translate.instant('addon.evidyasignup.callshort'), handler: () => this.contactSupport('phone', support) });
+        }
+        if (support.email) {
+            buttons.push({ text: Translate.instant('addon.evidyasignup.emailshort'), handler: () => this.contactSupport('email', support) });
+        }
+        buttons.push({ text: Translate.instant('addon.evidyasignup.close'), role: 'cancel' });
+
+        await CoreAlerts.show({
+            header: Translate.instant('core.help'),
+            message: `${Translate.instant('addon.evidyasignup.helpmessage')}\n${support.message}`,
+            buttons,
+        });
+
+        return true;
     }
 
     /**
