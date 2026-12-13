@@ -33,6 +33,8 @@ export class AddonEvidyaTopicsService {
     protected logger = CoreLogger.getInstance('AddonEvidyaTopics');
     protected syncing?: Promise<void>;
     protected retryTimer?: ReturnType<typeof setTimeout>;
+    // After a logout (and at app start) do not trust the stored list: subscribe again, Firebase ignores a repeat.
+    protected fresh = true;
 
     /**
      * Make the phone's subscriptions match the student's class. Safe to call often.
@@ -62,7 +64,7 @@ export class AddonEvidyaTopicsService {
         const subscribed: string[] = [];
         let failed = false;
         for (const topic of wanted) {
-            if (stored.includes(topic)) {
+            if (!this.fresh && stored.includes(topic)) {
                 subscribed.push(topic);
                 continue;
             }
@@ -84,6 +86,9 @@ export class AddonEvidyaTopicsService {
             }
         }
         await CoreConfig.setJSON(STORAGE_KEY, subscribed);
+        if (!failed) {
+            this.fresh = false;
+        }
 
         if (failed && !this.retryTimer) {
             // The push plugin may not be ready yet right after start: try once more shortly.
@@ -97,7 +102,15 @@ export class AddonEvidyaTopicsService {
     /**
      * Leave every topic (at logout, so a phone nobody is logged in on gets no student messages).
      */
-    async unsubscribeAll(): Promise<void> {
+    unsubscribeAll(): Promise<void> {
+        // Same queue as sync(): a login right after a logout cannot overlap with this.
+        this.fresh = true;
+        this.syncing = (this.syncing ?? Promise.resolve()).then(() => this.doUnsubscribeAll()).catch(() => { /* ignore */ });
+
+        return this.syncing;
+    }
+
+    protected async doUnsubscribeAll(): Promise<void> {
         if (!CorePlatform.isMobile()) {
             return;
         }
