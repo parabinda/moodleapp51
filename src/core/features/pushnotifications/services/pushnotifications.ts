@@ -14,7 +14,7 @@
 
 import { Injectable } from '@angular/core';
 import { ILocalNotification } from '@awesome-cordova-plugins/local-notifications';
-import { NotificationEventResponse, PushOptions, RegistrationEventResponse } from '@awesome-cordova-plugins/push/ngx';
+import { NotificationEventResponse, PushObject, PushOptions, RegistrationEventResponse } from '@awesome-cordova-plugins/push/ngx';
 
 import { CoreAppDB } from '@services/app-db';
 import { CoreSites } from '@services/sites';
@@ -69,6 +69,7 @@ export class CorePushNotificationsProvider {
 
     protected logger: CoreLogger;
     protected pushID?: string;
+    protected pushObject?: PushObject;
     protected badgesTable =
         asyncInstance<CoreDatabaseTable<CorePushNotificationsBadgeDBRecord, CorePushNotificationsBadgeDBPrimaryKeys>>();
 
@@ -597,6 +598,32 @@ export class CorePushNotificationsProvider {
     }
 
     /**
+     * Subscribe the phone to a Firebase topic (the admin's broadcast messages: "all", "class_<id>").
+     *
+     * @param topic Topic name.
+     */
+    async subscribeToTopic(topic: string): Promise<void> {
+        if (!this.pushObject) {
+            throw new CoreError('Push is not ready yet');
+        }
+
+        await this.pushObject.subscribe(topic);
+    }
+
+    /**
+     * Leave a Firebase topic.
+     *
+     * @param topic Topic name.
+     */
+    async unsubscribeFromTopic(topic: string): Promise<void> {
+        if (!this.pushObject) {
+            throw new CoreError('Push is not ready yet');
+        }
+
+        await this.pushObject.unsubscribe(topic);
+    }
+
+    /**
      * Register a device in Apple APNS or Google GCM.
      *
      * @returns Promise resolved when the device is registered.
@@ -611,6 +638,7 @@ export class CorePushNotificationsProvider {
             const options = await this.getOptions();
 
             const pushObject = Push.init(options);
+            this.pushObject = pushObject;
 
             pushObject.on('notification').subscribe((notification: NotificationEventResponse | { registrationType: string }) => {
                 // Execute the callback in the Angular zone, so change detection doesn't stop working.

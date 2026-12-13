@@ -107,6 +107,8 @@ export class AddonEvidyaClassService {
 
         if (result.success) {
             await this.refreshCourses();
+            // Switch the Firebase topic to the new class (not awaited: never delays the student).
+            import('./evidyatopics').then(({ AddonEvidyaTopics }) => AddonEvidyaTopics.sync()).catch(() => { /* ignore */ });
         }
 
         return result;

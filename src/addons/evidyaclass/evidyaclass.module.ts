@@ -48,6 +48,9 @@ const routes: Routes = [
                     }
                     const { AddonEvidyaClass } = await import('./services/evidyaclass');
                     await AddonEvidyaClass.checkMustSelect();
+                    // Join the Firebase topics for this student's class (admin broadcast messages).
+                    const { AddonEvidyaTopics } = await import('./services/evidyatopics');
+                    await AddonEvidyaTopics.sync();
                 } catch {
                     // Never block the app because of this check.
                 }
@@ -55,6 +58,15 @@ const routes: Routes = [
             CoreEvents.on(CoreEvents.MAIN_HOME_LOADED, check);
             // Also right after a login (a new student registering in the app): the home page may load before the site is ready.
             CoreEvents.on(CoreEvents.LOGIN, () => setTimeout(check, 1500));
+            // At logout the phone leaves the topics, so a phone nobody is logged in on gets no student messages.
+            CoreEvents.on(CoreEvents.LOGOUT, async () => {
+                try {
+                    const { AddonEvidyaTopics } = await import('./services/evidyatopics');
+                    await AddonEvidyaTopics.unsubscribeAll();
+                } catch {
+                    // Ignore.
+                }
+            });
         }),
     ],
 })
