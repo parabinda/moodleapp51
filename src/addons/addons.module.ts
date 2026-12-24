@@ -22,6 +22,7 @@ import { AddonCompetencyModule } from './competency/competency.module';
 import { AddonCourseCompletionModule } from './coursecompletion/coursecompletion.module';
 import { AddonEnrolModule } from './enrol/enrol.module';
 import { AddonEvidyaClassModule } from './evidyaclass/evidyaclass.module';
+import { AddonEvidyaDistrictModule } from './evidyadistrict/evidyadistrict.module';
 import { AddonEvidyaSignupModule } from './evidyasignup/evidyasignup.module';
 import { AddonEvidyaSupportModule } from './evidyasupport/evidyasupport.module';
 import { AddonFilterModule } from './filter/filter.module';
@@ -48,6 +49,7 @@ import { AddonUserProfileFieldModule } from './userprofilefield/userprofilefield
         AddonCourseCompletionModule,
         AddonEnrolModule,
         AddonEvidyaClassModule,
+        AddonEvidyaDistrictModule,
         AddonEvidyaSignupModule,
         AddonEvidyaSupportModule,
         AddonFilterModule,

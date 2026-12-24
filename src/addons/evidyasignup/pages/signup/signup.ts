@@ -31,6 +31,7 @@ import {
     AddonEvidyaSignupSettings,
 } from '../../services/evidyasignup';
 import { ADDON_EVIDYASIGNUP_CODE_EVENT } from '../../constants';
+import { ADDON_EVIDYADISTRICT_OPTIONS } from '@addons/evidyadistrict/constants';
 
 /**
  * Where the phone check is: not started, waiting for the push, done, or the code must be typed.
@@ -59,6 +60,7 @@ export default class AddonEvidyaSignupPage implements OnInit, OnDestroy {
     form: FormGroup;
     errors: Record<string, string> = {}; // Field (or "general") => message.
     phone: AddonEvidyaSignupPhoneState = 'idle';
+    districts: string[] = ADDON_EVIDYADISTRICT_OPTIONS;
 
     protected challengeId = '';
     protected usernameEdited = false;
@@ -69,6 +71,7 @@ export default class AddonEvidyaSignupPage implements OnInit, OnDestroy {
         this.form = this.fb.group({
             firstname: [''],
             lastname: [''],
+            district: [''],
             mobile: [''],
             code: [''],
             username: [''],
@@ -268,6 +271,12 @@ export default class AddonEvidyaSignupPage implements OnInit, OnDestroy {
             return;
         }
 
+        if (!values.district) {
+            this.errors.district = Translate.instant('addon.evidyasignup.districtrequired');
+
+            return;
+        }
+
         const account: AddonEvidyaSignupAccount = {
             firstname: (values.firstname || '').trim(),
             lastname: (values.lastname || '').trim(),
@@ -297,7 +306,11 @@ export default class AddonEvidyaSignupPage implements OnInit, OnDestroy {
                 return;
             }
 
-            // Joined: log in and go on (the class picker opens for a student without a class).
+            // Joined: the district is saved right after the login (the account did not exist before).
+            const { AddonEvidyaDistrict } = await import('@addons/evidyadistrict/services/evidyadistrict');
+            AddonEvidyaDistrict.setPending(values.district);
+
+            // Log in and go on (the class picker opens for a student without a class).
             const data = await CoreSites.getUserToken(this.siteUrl, result.username, account.password);
             await CoreSites.newSite(data.siteUrl, data.token, data.privateToken);
             await CoreNavigator.navigateToSiteHome();

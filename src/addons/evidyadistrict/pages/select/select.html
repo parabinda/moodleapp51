@@ -1,0 +1,33 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-title>
+            <h1>{{ 'addon.evidyadistrict.question' | translate }}</h1>
+        </ion-title>
+        <ion-buttons slot="end">
+            <ion-button fill="clear" (click)="logout()" [ariaLabel]="'core.mainmenu.logout' | translate">
+                <ion-icon name="fas-right-from-bracket" slot="icon-only" aria-hidden="true" />
+            </ion-button>
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+<ion-content class="limited-width">
+    <core-loading [hideUntil]="loaded">
+        <div class="addon-evidyadistrict-intro">
+            <p>{{ 'addon.evidyadistrict.intro' | translate }}</p>
+        </div>
+
+        <ion-list class="addon-evidyadistrict-list">
+            <ion-radio-group [(ngModel)]="selected">
+                @for (option of options; track option) {
+                    <ion-item class="ion-text-wrap addon-evidyadistrict-item" [class.is-current]="option === selected">
+                        <ion-radio [value]="option" justify="start" labelPlacement="end">{{ option }}</ion-radio>
+                    </ion-item>
+                }
+            </ion-radio-group>
+        </ion-list>
+
+        <ion-button expand="block" class="ion-margin" [disabled]="!selected" (click)="save()">
+            {{ 'addon.evidyadistrict.continue' | translate }}
+        </ion-button>
+    </core-loading>
+</ion-content>

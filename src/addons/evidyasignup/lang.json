@@ -15,6 +15,8 @@
     "codesentemail": "We sent a code to {{$a}}. Type it here.",
     "codesentpush": "We sent a code to your phone. On the phone you used before, it fills in by itself. If you use another phone now, open the notification on the old phone and type the code here.",
     "contactsupport": "Contact support",
+    "district": "District",
+    "districtrequired": "Please choose your district.",
     "email": "Email (optional)",
     "emailinstead": "Sign up with email instead",
     "emailshort": "Email",

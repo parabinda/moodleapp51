@@ -29,6 +29,20 @@
                 }
 
                 <ion-item class="ion-text-wrap">
+                    <ion-select labelPlacement="stacked" formControlName="district" interface="action-sheet"
+                        [label]="'addon.evidyasignup.district' | translate" [placeholder]="'addon.evidyadistrict.choose' | translate"
+                        [cancelText]="'core.cancel' | translate" [interfaceOptions]="{header: ('addon.evidyasignup.district' | translate)}"
+                        (ionChange)="errors.district = ''">
+                        @for (option of districts; track option) {
+                            <ion-select-option [value]="option">{{ option }}</ion-select-option>
+                        }
+                    </ion-select>
+                </ion-item>
+                @if (errors.district) {
+                    <p class="addon-evidyasignup-error">{{ errors.district }}</p>
+                }
+
+                <ion-item class="ion-text-wrap">
                     <ion-input labelPlacement="stacked" type="tel" inputmode="tel" formControlName="mobile" autocomplete="tel"
                         maxlength="15" enterkeyhint="next" [label]="'addon.evidyasignup.mobile' | translate"
                         (ionInput)="mobileTyped()" (ionBlur)="mobileLeft()" />

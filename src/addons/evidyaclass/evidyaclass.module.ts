@@ -47,7 +47,14 @@ const routes: Routes = [
                         return;
                     }
                     const { AddonEvidyaClass } = await import('./services/evidyaclass');
-                    await AddonEvidyaClass.checkMustSelect();
+                    if (await AddonEvidyaClass.checkMustSelect()) {
+                        return;
+                    }
+                    // Class chosen: a student who has not given a district is asked once.
+                    const { AddonEvidyaDistrict } = await import('@addons/evidyadistrict/services/evidyadistrict');
+                    if (await AddonEvidyaDistrict.checkMustSelect()) {
+                        return;
+                    }
                     // Join the Firebase topics for this student's class (admin broadcast messages).
                     const { AddonEvidyaTopics } = await import('./services/evidyatopics');
                     await AddonEvidyaTopics.sync();

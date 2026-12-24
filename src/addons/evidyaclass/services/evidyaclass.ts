@@ -133,19 +133,23 @@ export class AddonEvidyaClassService {
 
     /**
      * If the user is a student without a class, open the picker (no way around it but logging out).
+     *
+     * @returns Whether the picker is (now) open.
      */
-    async checkMustSelect(): Promise<void> {
+    async checkMustSelect(): Promise<boolean> {
         const path = `/${ADDON_EVIDYACLASS_PAGE_NAME}`;
         if (CoreNavigator.isCurrent(path)) {
-            return;
+            return true;
         }
 
         const info = await this.getInfo();
         if (!info?.mustselect || CoreNavigator.isCurrent(path)) {
-            return;
+            return false;
         }
 
         await CoreNavigator.navigate(path, { reset: true });
+
+        return true;
     }
 
     /**

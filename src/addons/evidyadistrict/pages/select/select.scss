@@ -1,0 +1,21 @@
+:host {
+    .addon-evidyadistrict-intro {
+        padding: 16px 16px 4px;
+
+        p {
+            margin: 0;
+            color: var(--subdued-text-color);
+        }
+    }
+
+    .addon-evidyadistrict-item {
+        --min-height: 52px;
+        margin: 6px 12px;
+        border: 1px solid var(--stroke);
+        border-radius: 12px;
+
+        &.is-current {
+            border-color: var(--primary);
+        }
+    }
+}
