@@ -147,6 +147,13 @@
                         </ion-label>
                     </ion-item>
                 }
+
+                <!-- Always-visible submit button (the collapsible footer can stay hidden at the bottom of a long list). -->
+                @if (loaded && !attempt!.finishedOffline && !preventSubmitMessages.length) {
+                    <ion-button expand="block" class="ion-margin ion-text-wrap" (click)="finishAttempt(true)">
+                        {{ 'addon.mod_quiz.submitallandfinish' | translate }}
+                    </ion-button>
+                }
             </ion-card>
         }
 

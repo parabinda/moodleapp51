@@ -64,3 +64,24 @@
         }
     }
 }
+
+// Buttons stay pinned under the scrolling list so they are always on screen.
+:host ion-footer.addon-mod-quiz-paywall-footer {
+    .paywall-actions {
+        padding: 8px 16px calc(12px + var(--ion-safe-area-bottom, 0px));
+        background: var(--ion-background-color, #fff);
+        box-shadow: 0 -1px 0 var(--ion-color-light-shade, rgba(0, 0, 0, 0.1));
+    }
+
+    .paywall-price {
+        margin: 0 0 8px;
+        font-size: 1.3rem;
+        text-align: center;
+
+        del {
+            color: var(--ion-color-medium);
+            font-size: 1rem;
+            margin-inline-end: 6px;
+        }
+    }
+}

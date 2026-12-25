@@ -102,8 +102,8 @@ export class AddonModQuizPaywallService {
 
         const result = await CoreModals.openModal<string>({
             component: AddonModQuizPaywallSheetComponent,
-            initialBreakpoint: 0.5,
-            breakpoints: [0, 0.5, 1],
+            initialBreakpoint: 0.85,
+            breakpoints: [0, 0.85, 1],
             handle: true,
             cssClass: 'addon-mod-quiz-paywall-modal',
             componentProps: { locks },

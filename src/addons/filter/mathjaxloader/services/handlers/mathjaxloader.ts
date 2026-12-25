@@ -39,7 +39,24 @@ export class AddonFilterMathJaxLoaderHandlerService extends CoreFilterDefaultHan
     /**
      * Initialize MathJax.
      */
-    async initialize(): Promise<void> {
+    initialize(): Promise<void> {
+        // Share ONE promise between all callers. Without this, when many equations are typeset at the same time
+        // (e.g. a quiz attempt with many questions) the callers that arrive while MathJax is still loading return
+        // before it is ready and their equations are left as raw text.
+        this.initPromise ??= this.doInitialize().catch((error) => {
+            this.initPromise = undefined; // Allow a retry the next time.
+            throw error;
+        });
+
+        return this.initPromise;
+    }
+
+    protected initPromise?: Promise<void>;
+
+    /**
+     * Load and start MathJax (only called through initialize).
+     */
+    protected async doInitialize(): Promise<void> {
         if (document.head.querySelector('#core-filter-mathjax-script')) {
             // Script already added, don't add it again.
             await this.window.MathJax?.startup.promise;
