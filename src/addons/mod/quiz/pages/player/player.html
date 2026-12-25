@@ -171,23 +171,15 @@
             </ion-card>
         }
 
-        @if (!quizAborted && showSummary && attemptSummary.length && loaded) {
+        <!-- The submit button is inside the summary card (always visible). The footer is only used when the quiz cannot be submitted. -->
+        @if (!quizAborted && showSummary && attemptSummary.length && loaded && preventSubmitMessages.length) {
             <div collapsible-footer appearOnBottom slot="fixed">
                 <div class="list-item-limited-width">
-                    @if (preventSubmitMessages.length) {
-                        <ion-button expand="block" class="ion-margin ion-text-wrap" [href]="moduleUrl" core-link
-                            [showBrowserWarning]="false">
-                            {{ 'core.openinbrowser' | translate }}
-                            <ion-icon name="fas-up-right-from-square" slot="end" aria-hidden="true" />
-                        </ion-button>
-                    }
-
-                    <!-- Button to submit the quiz. -->
-                    @if (!attempt!.finishedOffline && !preventSubmitMessages.length) {
-                        <ion-button expand="block" class="ion-margin ion-text-wrap" (click)="finishAttempt(true)">
-                            {{ 'addon.mod_quiz.submitallandfinish' | translate }}
-                        </ion-button>
-                    }
+                    <ion-button expand="block" class="ion-margin ion-text-wrap" [href]="moduleUrl" core-link
+                        [showBrowserWarning]="false">
+                        {{ 'core.openinbrowser' | translate }}
+                        <ion-icon name="fas-up-right-from-square" slot="end" aria-hidden="true" />
+                    </ion-button>
                 </div>
             </div>
         }
